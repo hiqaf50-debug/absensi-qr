@@ -37,7 +37,7 @@
       padding: 20px;
       line-height: 1.5;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1220px; margin: 0 auto; }
 
     .hero {
       background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #0284c7 100%);
@@ -74,7 +74,7 @@
 
     .sync-strip {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 8px 14px; margin-bottom: 16px;
+      padding: 9px 14px; margin-bottom: 14px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
       font-size: 0.8rem;
     }
@@ -84,10 +84,14 @@
       padding: 3px 10px; border-radius: 999px;
     }
     .sync-dot.connected { color: #065f46; background: var(--success-bg); }
+    .teacher-pill {
+      background: var(--primary-soft); color: var(--primary);
+      font-weight: 700; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem;
+    }
 
     .holiday-notice {
       background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
-      border-radius: 12px; padding: 11px 15px; margin-bottom: 16px;
+      border-radius: 12px; padding: 11px 15px; margin-bottom: 14px;
       font-weight: 700; font-size: 0.88rem; display: none;
     }
     .holiday-notice.show { display: block; }
@@ -133,7 +137,7 @@
     .field-group { display: flex; flex-direction: column; gap: 4px; }
     .field-group label { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
 
-    input[type="text"], input[type="date"], select {
+    input[type="text"], input[type="password"], input[type="date"], select {
       padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px;
       font-size: 0.86rem; background: #fff; color: var(--text); outline: none;
     }
@@ -234,11 +238,15 @@
   <div class="sync-strip no-print">
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <span id="syncBadge" class="sync-dot">Menghubungkan...</span>
+      <span id="activeTeacherBadge" class="teacher-pill">Belum Login Guru</span>
       <label style="font-weight:600; color:var(--muted); cursor:pointer;">
         <input type="checkbox" id="autoSyncToggle" checked onchange="toggleAutoSync()" /> Auto-Sinkron
       </label>
     </div>
-    <button class="btn-outline btn-sm" onclick="pullFromSheet(true)">Sinkronkan Sekarang</button>
+    <div class="form-row">
+      <button class="btn-outline btn-sm" onclick="pullFromSheet(true)">Sinkronkan</button>
+      <button id="logoutBtn" class="btn-outline btn-sm" style="display:none;" onclick="logoutTeacher()">Keluar Akun</button>
+    </div>
   </div>
 
   <div id="holidayBanner" class="holiday-notice no-print"></div>
@@ -247,6 +255,7 @@
     <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan & Log Kehadiran</button>
     <button class="tab-btn" onclick="switchTab('students', this)">2. Data Siswa & QR</button>
     <button class="tab-btn" onclick="switchTab('recap', this)">3. Rekap & Hari Libur</button>
+    <button class="tab-btn" onclick="switchTab('account', this)">4. Akun Guru</button>
   </div>
 
   <div class="stats-grid no-print">
@@ -278,6 +287,31 @@
             <input type="checkbox" id="soundToggle" checked /> Suara Bip
           </label>
         </div>
+
+        <div class="form-row no-print" style="margin-bottom:12px;">
+          <div class="field-group grow">
+            <label for="attModeSelect">Mode Absensi (Terpisah)</label>
+            <select id="attModeSelect" onchange="onAttModeChange()">
+              <option value="Harian Kelas">Absensi Wali Kelas (Harian Kelas)</option>
+              <option value="Mapel - PAI">Guru Mapel — PAI</option>
+              <option value="Mapel - PJOK">Guru Mapel — PJOK</option>
+              <option value="Mapel - B. Inggris">Guru Mapel — B. Inggris</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="activeClassFilter">Kelas Aktif</label>
+            <select id="activeClassFilter" onchange="onClassFilterChange()">
+              <option value="ALL">Semua Kelas</option>
+              <option value="Kelas 1">Kelas 1</option>
+              <option value="Kelas 2">Kelas 2</option>
+              <option value="Kelas 3">Kelas 3</option>
+              <option value="Kelas 4">Kelas 4</option>
+              <option value="Kelas 5">Kelas 5</option>
+              <option value="Kelas 6">Kelas 6</option>
+            </select>
+          </div>
+        </div>
+
         <div class="scanner-wrap">
           <div id="reader"></div>
         </div>
@@ -311,7 +345,7 @@
           <button class="btn-outline btn-sm" onclick="resetLogToToday()">Hari Ini</button>
         </div>
 
-        <div class="form-row no-print" style="margin-bottom:12px;">
+        <div class="form-row no-print" style="margin-bottom:10px;">
           <select id="logDaySelect" onchange="syncDateFromSelectors()" title="Tanggal"></select>
           <select id="logMonthSelect" onchange="syncDateFromSelectors()" title="Bulan">
             <option value="01">Januari</option>
@@ -334,6 +368,13 @@
             <option value="2028">2028</option>
           </select>
           <input type="date" id="logDatePicker" onchange="syncSelectorsFromDate()" />
+          <select id="logTypeFilter" onchange="renderTodayLog()">
+            <option value="ALL">Semua Jenis</option>
+            <option value="Harian Kelas">Wali Kelas (Harian)</option>
+            <option value="Mapel - PAI">Mapel PAI</option>
+            <option value="Mapel - PJOK">Mapel PJOK</option>
+            <option value="Mapel - B. Inggris">Mapel B. Inggris</option>
+          </select>
         </div>
 
         <div id="logSelectedInfo" style="font-size:0.84rem; font-weight:700; color:var(--primary); margin-bottom:8px;"></div>
@@ -341,7 +382,7 @@
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Jam</th><th>Kelas</th><th>Nama Siswa</th><th>Status</th></tr>
+              <tr><th>Jam</th><th>Kelas</th><th>Nama Siswa</th><th>Jenis / Mapel</th><th>Status</th></tr>
             </thead>
             <tbody id="todayLogBody"></tbody>
           </table>
@@ -435,6 +476,13 @@
         <h2>Rekap Absensi</h2>
         <div class="form-row no-print">
           <input type="date" id="recapDate" onchange="renderRecap()" />
+          <select id="recapType" onchange="renderRecap()">
+            <option value="ALL">Semua Jenis Absen</option>
+            <option value="Harian Kelas">Wali Kelas (Harian)</option>
+            <option value="Mapel - PAI">Guru Mapel — PAI</option>
+            <option value="Mapel - PJOK">Guru Mapel — PJOK</option>
+            <option value="Mapel - B. Inggris">Guru Mapel — B. Inggris</option>
+          </select>
           <select id="recapClass" onchange="renderRecap()">
             <option value="ALL">Semua Kelas</option>
             <option value="Kelas 1">Kelas 1</option>
@@ -458,10 +506,82 @@
           <thead>
             <tr>
               <th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Jam</th>
-              <th>Semester</th><th>Tahun Ajaran</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th>
+              <th>Jenis Absen</th><th>Mapel</th><th>Guru</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="recapBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- PANEL 4: AKUN GURU (LOGIN & DAFTAR) -->
+  <section id="panel-account" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Login Akun Guru</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 12px;">
+          Masuk menggunakan username dan password guru untuk menyesuaikan peran Wali Kelas atau Guru Mapel.
+        </p>
+        <div class="form-row" style="flex-direction:column; align-items:stretch;">
+          <input type="text" id="loginUsername" placeholder="Username" />
+          <input type="password" id="loginPassword" placeholder="Password" />
+          <button class="btn-primary" onclick="loginTeacher()">Masuk Akun</button>
+        </div>
+        <div id="loginMsg" class="toast-status"></div>
+      </div>
+
+      <div class="card">
+        <h2>Daftar Akun Guru Baru</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 12px;">
+          Pilih peran <strong>Wali Kelas</strong> atau <strong>Guru Mapel</strong> (PAI, PJOK, B. Inggris) agar absensi terpisah.
+        </p>
+        <div class="form-row" style="flex-direction:column; align-items:stretch;">
+          <input type="text" id="regName" placeholder="Nama Lengkap Guru (cth: Eyoh Rahmawati, S.Pd)" />
+          <input type="text" id="regUsername" placeholder="Username unik (cth: eyoh_kls5)" />
+          <input type="password" id="regPassword" placeholder="Password" />
+          <select id="regRole" onchange="toggleRegRoleFields()">
+            <option value="Wali Kelas">Wali Kelas / Guru Kelas</option>
+            <option value="Guru Mapel">Guru Mapel (PAI / PJOK / B. Inggris)</option>
+          </select>
+
+          <div id="regClassBox" class="field-group">
+            <label for="regAssignedClass">Kelas Binaan (Wali Kelas)</label>
+            <select id="regAssignedClass">
+              <option value="Kelas 1">Kelas 1</option>
+              <option value="Kelas 2">Kelas 2</option>
+              <option value="Kelas 3">Kelas 3</option>
+              <option value="Kelas 4">Kelas 4</option>
+              <option value="Kelas 5">Kelas 5</option>
+              <option value="Kelas 6">Kelas 6</option>
+            </select>
+          </div>
+
+          <div id="regSubjectBox" class="field-group" style="display:none;">
+            <label for="regSubject">Mata Pelajaran</label>
+            <select id="regSubject">
+              <option value="PAI">PAI</option>
+              <option value="PJOK">PJOK</option>
+              <option value="B. Inggris">B. Inggris</option>
+            </select>
+          </div>
+
+          <button class="btn-success" onclick="registerTeacher()">+ Daftarkan Akun Guru</button>
+        </div>
+        <div id="regMsg" class="toast-status"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Daftar Akun Guru Terdaftar</h2>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Username</th><th>Nama Guru</th><th>Peran</th><th>Mapel</th><th>Kelas Binaan</th></tr>
+          </thead>
+          <tbody id="teachersTableBody"></tbody>
         </table>
       </div>
     </div>
@@ -471,11 +591,13 @@
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_pulokalapa_v2_students';
-  const K_RECORDS  = 'qr_pulokalapa_v2_records';
-  const K_HOLIDAYS = 'qr_pulokalapa_v2_holidays';
-  const K_SETTINGS = 'qr_pulokalapa_v2_settings';
-  const K_CLEARED_AT = 'qr_pulokalapa_v2_cleared_at';
+  const K_STUDENTS = 'qr_pulokalapa_v3_students';
+  const K_RECORDS  = 'qr_pulokalapa_v3_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v3_holidays';
+  const K_TEACHERS = 'qr_pulokalapa_v3_teachers';
+  const K_SESSION  = 'qr_pulokalapa_v3_session';
+  const K_SETTINGS = 'qr_pulokalapa_v3_settings';
+  const K_CLEARED_AT = 'qr_pulokalapa_v3_cleared_at';
 
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN_ID = [
@@ -486,6 +608,8 @@
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
   let holidays = JSON.parse(localStorage.getItem(K_HOLIDAYS) || '[]');
+  let teachers = JSON.parse(localStorage.getItem(K_TEACHERS) || '[]');
+  let currentTeacher = JSON.parse(localStorage.getItem(K_SESSION) || 'null');
   let settings = JSON.parse(localStorage.getItem(K_SETTINGS) || '{"semester":"Semester 1 (Ganjil)","year":"2026/2027"}');
   let clearedAt = Number(localStorage.getItem(K_CLEARED_AT) || '0');
 
@@ -539,10 +663,7 @@
     const out = [];
     const cur = new Date(startDt);
     while (cur <= endDt) {
-      const y = cur.getFullYear();
-      const m = String(cur.getMonth() + 1).padStart(2, '0');
-      const d = String(cur.getDate()).padStart(2, '0');
-      out.push(`${y}-${m}-${d}`);
+      out.push(`${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`);
       cur.setDate(cur.getDate() + 1);
     }
     return out;
@@ -574,10 +695,166 @@
     localStorage.setItem(K_STUDENTS, JSON.stringify(students));
     localStorage.setItem(K_RECORDS, JSON.stringify(records));
     localStorage.setItem(K_HOLIDAYS, JSON.stringify(holidays));
+    localStorage.setItem(K_TEACHERS, JSON.stringify(teachers));
     localStorage.setItem(K_SETTINGS, JSON.stringify(settings));
     localStorage.setItem(K_CLEARED_AT, String(clearedAt));
+    if (currentTeacher) localStorage.setItem(K_SESSION, JSON.stringify(currentTeacher));
+    else localStorage.removeItem(K_SESSION);
     updateStats();
     updateHolidayBanner();
+    updateTeacherHeader();
+  }
+
+  function updateTeacherHeader() {
+    const badge = document.getElementById('activeTeacherBadge');
+    const logoutBtn = document.getElementById('logoutBtn');
+    if (currentTeacher) {
+      const extra = currentTeacher.role === 'Wali Kelas'
+        ? `${currentTeacher.role} (${currentTeacher.assignedClass || 'Kelas'})`
+        : `${currentTeacher.role} (${currentTeacher.subject})`;
+      badge.textContent = `👤 ${currentTeacher.name} • ${extra}`;
+      logoutBtn.style.display = 'inline-flex';
+    } else {
+      badge.textContent = 'Belum Login Guru';
+      logoutBtn.style.display = 'none';
+    }
+  }
+
+  function applyTeacherRoleToMode() {
+    const modeSel = document.getElementById('attModeSelect');
+    const clsSel = document.getElementById('activeClassFilter');
+    if (!currentTeacher) return;
+
+    if (currentTeacher.role === 'Wali Kelas') {
+      modeSel.value = 'Harian Kelas';
+      if (currentTeacher.assignedClass) {
+        clsSel.value = currentTeacher.assignedClass;
+      }
+    } else {
+      const targetMode = `Mapel - ${currentTeacher.subject}`;
+      if (Array.from(modeSel.options).some(o => o.value === targetMode)) {
+        modeSel.value = targetMode;
+      }
+    }
+    refreshManualSelect();
+  }
+
+  function onAttModeChange() {
+    refreshManualSelect();
+  }
+
+  function onClassFilterChange() {
+    refreshManualSelect();
+  }
+
+  function getActiveAttendanceMeta() {
+    const mode = document.getElementById('attModeSelect').value;
+    const isMapel = mode.startsWith('Mapel - ');
+    const subject = isMapel ? mode.replace('Mapel - ', '') : 'Kelas';
+    const teacherName = currentTeacher ? currentTeacher.name : (isMapel ? `Guru ${subject}` : 'Wali Kelas');
+    return { attType: mode, subject, teacher: teacherName };
+  }
+
+  function toggleRegRoleFields() {
+    const role = document.getElementById('regRole').value;
+    document.getElementById('regClassBox').style.display = role === 'Wali Kelas' ? 'flex' : 'none';
+    document.getElementById('regSubjectBox').style.display = role === 'Guru Mapel' ? 'flex' : 'none';
+  }
+
+  function showBoxMsg(id, msg, type = 'ok') {
+    const el = document.getElementById(id);
+    el.className = `toast-status ${type}`;
+    el.textContent = msg;
+  }
+
+  async function registerTeacher() {
+    const name = document.getElementById('regName').value.trim();
+    const username = document.getElementById('regUsername').value.trim().toLowerCase();
+    const password = document.getElementById('regPassword').value;
+    const role = document.getElementById('regRole').value;
+    const assignedClass = role === 'Wali Kelas' ? document.getElementById('regAssignedClass').value : '';
+    const subject = role === 'Guru Mapel' ? document.getElementById('regSubject').value : 'Kelas';
+
+    if (!name || !username || !password) {
+      return showBoxMsg('regMsg', 'Lengkapi Nama Guru, Username, dan Password.', 'err');
+    }
+    if (teachers.some(t => t.username.toLowerCase() === username)) {
+      return showBoxMsg('regMsg', 'Username sudah digunakan.', 'err');
+    }
+
+    const newTeacher = { username, name, role, subject, assignedClass };
+    teachers.push(newTeacher);
+    currentTeacher = newTeacher;
+    saveLocal();
+    applyTeacherRoleToMode();
+    renderTeachersTable();
+
+    document.getElementById('regName').value = '';
+    document.getElementById('regUsername').value = '';
+    document.getElementById('regPassword').value = '';
+    showBoxMsg('regMsg', `Akun ${name} (${role}) berhasil didaftarkan & masuk.`, 'ok');
+
+    await pushToSheet({
+      action: 'registerTeacher',
+      teacher: { username, password, name, role, subject, assignedClass }
+    });
+  }
+
+  async function loginTeacher() {
+    const username = document.getElementById('loginUsername').value.trim().toLowerCase();
+    const password = document.getElementById('loginPassword').value;
+    if (!username || !password) {
+      return showBoxMsg('loginMsg', 'Masukkan username dan password.', 'err');
+    }
+
+    try {
+      const res = await fetch(DEFAULT_GAS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'loginTeacher', username, password })
+      });
+      const data = await res.json();
+      if (data.ok && data.teacher) {
+        currentTeacher = data.teacher;
+        saveLocal();
+        applyTeacherRoleToMode();
+        document.getElementById('loginPassword').value = '';
+        showBoxMsg('loginMsg', `Selamat datang, ${currentTeacher.name}!`, 'ok');
+        return;
+      }
+      showBoxMsg('loginMsg', data.error || 'Username atau password salah.', 'err');
+    } catch {
+      const localMatch = teachers.find(t => t.username.toLowerCase() === username);
+      if (localMatch) {
+        currentTeacher = localMatch;
+        saveLocal();
+        applyTeacherRoleToMode();
+        showBoxMsg('loginMsg', `Masuk sebagai ${localMatch.name}.`, 'ok');
+      } else {
+        showBoxMsg('loginMsg', 'Gagal login. Cek koneksi internet.', 'err');
+      }
+    }
+  }
+
+  function logoutTeacher() {
+    currentTeacher = null;
+    saveLocal();
+    updateTeacherHeader();
+  }
+
+  function renderTeachersTable() {
+    const tbody = document.getElementById('teachersTableBody');
+    tbody.innerHTML = teachers.length
+      ? teachers.map(t => `
+          <tr>
+            <td><strong>${t.username}</strong></td>
+            <td>${t.name}</td>
+            <td>${t.role}</td>
+            <td>${t.subject || '-'}</td>
+            <td>${t.assignedClass || '-'}</td>
+          </tr>
+        `).join('')
+      : '<tr><td colspan="5" style="color:var(--muted);">Belum ada akun guru terdaftar.</td></tr>';
   }
 
   function updateHolidayBanner() {
@@ -613,9 +890,7 @@
     });
     (localList || []).forEach(s => {
       const id = cleanId(s.id);
-      if (id && !map.has(id)) {
-        map.set(id, { id, name: String(s.name || '').trim(), className: String(s.className || '').trim() });
-      }
+      if (id && !map.has(id)) map.set(id, { id, name: String(s.name || '').trim(), className: String(s.className || '').trim() });
     });
     return Array.from(map.values());
   }
@@ -624,6 +899,8 @@
     const now = Date.now();
     const normalizedRemote = (remoteList || []).map(r => {
       const p = getParts(r.date);
+      const jenis = String(r.attType || 'Harian Kelas').trim();
+      const mapel = String(r.subject || (jenis === 'Harian Kelas' ? 'Kelas' : jenis)).trim();
       return {
         hari: r.hari || p.hari,
         tanggal: r.tanggal || p.tanggal,
@@ -633,6 +910,9 @@
         time: cleanId(r.time),
         semester: String(r.semester || '').trim(),
         year: String(r.year || '').trim(),
+        attType: jenis,
+        subject: mapel,
+        teacher: String(r.teacher || '').trim(),
         studentId: cleanId(r.studentId),
         name: String(r.name || '').trim(),
         className: String(r.className || '').trim(),
@@ -640,30 +920,27 @@
       };
     }).filter(r => r.date && r.studentId);
 
-    if (now - clearedAt < 4000 && normalizedRemote.length === 0) {
-      return [];
-    }
+    if (now - clearedAt < 4000 && normalizedRemote.length === 0) return [];
 
     const map = new Map();
     normalizedRemote.forEach(r => {
-      map.set(`${r.date}__${r.studentId}`, r);
+      map.set(`${r.date}__${r.studentId}__${r.attType}__${r.subject}`, r);
     });
 
     pendingPushes.forEach((item, key) => {
-      if (now - item.sentAt < 3500) {
-        map.set(key, item.record);
-      } else {
-        pendingPushes.delete(key);
-      }
+      if (now - item.sentAt < 3500) map.set(key, item.record);
+      else pendingPushes.delete(key);
     });
 
     (localList || []).forEach(r => {
       const p = getParts(r.date);
       const sid = cleanId(r.studentId);
+      const jenis = String(r.attType || 'Harian Kelas').trim();
+      const mapel = String(r.subject || (jenis === 'Harian Kelas' ? 'Kelas' : jenis)).trim();
       if (!p.iso || !sid) return;
-      const key = `${p.iso}__${sid}`;
+      const key = `${p.iso}__${sid}__${jenis}__${mapel}`;
       if (!map.has(key) && now - clearedAt > 4000) {
-        map.set(key, { ...r, date: p.iso, studentId: sid, time: cleanId(r.time) });
+        map.set(key, { ...r, date: p.iso, studentId: sid, attType: jenis, subject: mapel, time: cleanId(r.time) });
       }
     });
 
@@ -683,6 +960,19 @@
     return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
   }
 
+  function mergeTeachers(remoteList, localList) {
+    const map = new Map();
+    (remoteList || []).forEach(t => {
+      const u = String(t.username || '').trim().toLowerCase();
+      if (u) map.set(u, t);
+    });
+    (localList || []).forEach(t => {
+      const u = String(t.username || '').trim().toLowerCase();
+      if (u && !map.has(u)) map.set(u, t);
+    });
+    return Array.from(map.values());
+  }
+
   async function pullFromSheet(forceRender = false) {
     if (!DEFAULT_GAS_URL || isSyncing) return;
     isSyncing = true;
@@ -693,13 +983,21 @@
         const prevS = JSON.stringify(students);
         const prevR = JSON.stringify(records);
         const prevH = JSON.stringify(holidays);
+        const prevT = JSON.stringify(teachers);
 
         students = mergeStudents(data.students || [], students);
         records = mergeRecords(data.records || [], records);
         holidays = mergeHolidays(data.holidays || [], holidays);
+        teachers = mergeTeachers(data.teachers || [], teachers);
         saveLocal();
 
-        if (forceRender || JSON.stringify(students) !== prevS || JSON.stringify(records) !== prevR || JSON.stringify(holidays) !== prevH) {
+        if (
+          forceRender ||
+          JSON.stringify(students) !== prevS ||
+          JSON.stringify(records) !== prevR ||
+          JSON.stringify(holidays) !== prevH ||
+          JSON.stringify(teachers) !== prevT
+        ) {
           renderAllUI();
         }
         setSyncBadge('Tersinkron ✓', true);
@@ -716,8 +1014,9 @@
   async function pushToSheet(payload) {
     if (!DEFAULT_GAS_URL) return;
     if (payload.action === 'upsertAttendance' && payload.record) {
-      const key = `${normalizeDate(payload.record.date)}__${cleanId(payload.record.studentId)}`;
-      pendingPushes.set(key, { record: payload.record, sentAt: Date.now() });
+      const r = payload.record;
+      const key = `${normalizeDate(r.date)}__${cleanId(r.studentId)}__${r.attType}__${r.subject}`;
+      pendingPushes.set(key, { record: r, sentAt: Date.now() });
     }
     try {
       await fetch(DEFAULT_GAS_URL, {
@@ -736,17 +1035,12 @@
     stopAutoSync();
     if (!document.getElementById('autoSyncToggle').checked) return;
     syncTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        pullFromSheet(false);
-      }
+      if (document.visibilityState === 'visible') pullFromSheet(false);
     }, 4000);
   }
 
   function stopAutoSync() {
-    if (syncTimer) {
-      clearInterval(syncTimer);
-      syncTimer = null;
-    }
+    if (syncTimer) { clearInterval(syncTimer); syncTimer = null; }
   }
 
   function toggleAutoSync() {
@@ -782,12 +1076,16 @@
   }
 
   function updateStats() {
-    const targetRecs = records.filter(r => normalizeDate(r.date) === selectedLogDate);
-    document.getElementById('statTotal').textContent = students.length;
+    const clsFilter = document.getElementById('activeClassFilter').value;
+    const filteredStudents = students.filter(s => clsFilter === 'ALL' || s.className === clsFilter);
+    const targetRecs = records.filter(r =>
+      normalizeDate(r.date) === selectedLogDate && (clsFilter === 'ALL' || r.className === clsFilter)
+    );
+    document.getElementById('statTotal').textContent = filteredStudents.length;
     document.getElementById('statHadir').textContent = targetRecs.filter(r => r.status === 'Hadir').length;
     document.getElementById('statIzinSakit').textContent = targetRecs.filter(r => r.status === 'Izin' || r.status === 'Sakit').length;
     const uniqueRecorded = new Set(targetRecs.map(r => cleanId(r.studentId))).size;
-    document.getElementById('statBelum').textContent = Math.max(0, students.length - uniqueRecorded);
+    document.getElementById('statBelum').textContent = Math.max(0, filteredStudents.length - uniqueRecorded);
   }
 
   function populateDaySelect() {
@@ -839,9 +1137,7 @@
     const endEl = document.getElementById('holidayEndInput');
     if (startVal) {
       endEl.min = startVal;
-      if (!endEl.value || endEl.value < startVal) {
-        endEl.value = startVal;
-      }
+      if (!endEl.value || endEl.value < startVal) endEl.value = startVal;
     }
   }
 
@@ -870,10 +1166,12 @@
   }
 
   function refreshManualSelect() {
+    const clsFilter = document.getElementById('activeClassFilter').value;
+    const list = students.filter(s => clsFilter === 'ALL' || s.className === clsFilter);
     const sel = document.getElementById('manualStudent');
-    sel.innerHTML = students.length
-      ? students.map(s => `<option value="${s.id}">${s.className} — ${s.name} (${s.id})</option>`).join('')
-      : '<option value="">Belum ada siswa terdaftar</option>';
+    sel.innerHTML = list.length
+      ? list.map(s => `<option value="${s.id}">${s.className} — ${s.name} (${s.id})</option>`).join('')
+      : '<option value="">Belum ada siswa pada filter ini</option>';
   }
 
   function renderStudentsAndQR() {
@@ -915,7 +1213,14 @@
 
     const p = getParts(today);
     const sid = cleanId(student.id);
-    const existing = records.find(r => normalizeDate(r.date) === today && cleanId(r.studentId) === sid);
+    const meta = getActiveAttendanceMeta();
+    const existing = records.find(r =>
+      normalizeDate(r.date) === today &&
+      cleanId(r.studentId) === sid &&
+      r.attType === meta.attType &&
+      r.subject === meta.subject
+    );
+
     const rec = {
       hari: p.hari,
       tanggal: p.tanggal,
@@ -925,6 +1230,9 @@
       time: nowTimeStr(),
       semester: settings.semester,
       year: settings.year,
+      attType: meta.attType,
+      subject: meta.subject,
+      teacher: meta.teacher,
       studentId: sid,
       name: student.name,
       className: student.className,
@@ -933,7 +1241,7 @@
 
     if (existing) {
       if (existing.status === status) {
-        showToast(`${student.name} (${student.className}) sudah tercatat ${status} hari ini.`, 'warn');
+        showToast(`${student.name} (${meta.attType}) sudah tercatat ${status} hari ini.`, 'warn');
         return;
       }
       Object.assign(existing, rec);
@@ -945,7 +1253,7 @@
     saveLocal();
     renderAllUI();
     playBeep();
-    showToast(`${status}: ${student.name} (${student.className}) tercatat.`, 'ok');
+    showToast(`${status} [${meta.attType}]: ${student.name} (${student.className}) tercatat.`, 'ok');
     await pushToSheet({ action: 'upsertAttendance', record: rec });
   }
 
@@ -1011,21 +1319,30 @@
     const p = getParts(selectedLogDate);
     const isToday = selectedLogDate === todayStr();
     const holidayInfo = getHolidayInfo(selectedLogDate);
+    const typeFilter = document.getElementById('logTypeFilter').value;
+    const clsFilter = document.getElementById('activeClassFilter').value;
 
     document.getElementById('logSelectedInfo').textContent =
       `${isToday ? 'Hari Ini • ' : 'Riwayat • '}${p.hari}, ${p.tanggal} ${p.bulan} ${p.tahun}` +
       (holidayInfo ? ` — ${holidayInfo}` : '');
 
-    const list = records.filter(r => normalizeDate(r.date) === selectedLogDate);
+    const list = records.filter(r =>
+      normalizeDate(r.date) === selectedLogDate &&
+      (typeFilter === 'ALL' || r.attType === typeFilter) &&
+      (clsFilter === 'ALL' || r.className === clsFilter)
+    );
+
     document.getElementById('todayLogBody').innerHTML = list.length
       ? list.map(r => `
           <tr>
-            <td>${r.time}</td><td>${r.className}</td>
+            <td>${r.time}</td>
+            <td>${r.className}</td>
             <td><strong>${r.name}</strong></td>
+            <td>${r.attType || 'Harian Kelas'}</td>
             <td><span class="badge badge-${r.status}">${r.status}</span></td>
           </tr>
         `).join('')
-      : `<tr><td colspan="4" style="color:var(--muted);">${holidayInfo ? holidayInfo : 'Belum ada data absensi pada tanggal ini.'}</td></tr>`;
+      : `<tr><td colspan="5" style="color:var(--muted);">${holidayInfo ? holidayInfo : 'Belum ada data absensi pada tanggal/filter ini.'}</td></tr>`;
   }
 
   async function addHolidayRange() {
@@ -1112,10 +1429,14 @@
 
   function renderRecap() {
     const d = document.getElementById('recapDate').value;
+    const tp = document.getElementById('recapType').value;
     const c = document.getElementById('recapClass').value;
     const sem = document.getElementById('recapSemester').value;
     const list = records.filter(r =>
-      (!d || normalizeDate(r.date) === d) && (c === 'ALL' || r.className === c) && (sem === 'ALL' || r.semester === sem)
+      (!d || normalizeDate(r.date) === d) &&
+      (tp === 'ALL' || (r.attType || 'Harian Kelas') === tp) &&
+      (c === 'ALL' || r.className === c) &&
+      (sem === 'ALL' || r.semester === sem)
     );
     document.getElementById('recapBody').innerHTML = list.length
       ? list.map(r => {
@@ -1127,8 +1448,9 @@
               <td>${r.bulan || p.bulan}</td>
               <td>${r.tahun || p.tahun}</td>
               <td>${r.time}</td>
-              <td>${r.semester || '-'}</td>
-              <td>${r.year || '-'}</td>
+              <td>${r.attType || 'Harian Kelas'}</td>
+              <td>${r.subject || 'Kelas'}</td>
+              <td>${r.teacher || '-'}</td>
               <td>${cleanId(r.studentId)}</td>
               <td><strong>${r.name}</strong></td>
               <td>${r.className}</td>
@@ -1136,19 +1458,19 @@
             </tr>
           `;
         }).join('')
-      : '<tr><td colspan="11" style="color:var(--muted);">Tidak ada data sesuai filter.</td></tr>';
+      : '<tr><td colspan="12" style="color:var(--muted);">Tidak ada data sesuai filter.</td></tr>';
   }
 
   function exportCSV() {
     if (!records.length) return alert('Belum ada data absensi.');
-    const head = ['Hari', 'Tanggal', 'Bulan', 'Tahun', 'Tanggal Penuh', 'Jam', 'Semester', 'Tahun Ajaran', 'NIS', 'Nama Siswa', 'Kelas', 'Status'];
+    const head = ['Hari', 'Tanggal', 'Bulan', 'Tahun', 'Tanggal Penuh', 'Jam', 'Jenis Absen', 'Mapel', 'Guru', 'Semester', 'Tahun Ajaran', 'NIS', 'Nama Siswa', 'Kelas', 'Status'];
     const rows = [head.join(',')];
     records.forEach(r => {
       const p = getParts(r.date);
       rows.push([
         `"${r.hari || p.hari}"`, `"${r.tanggal || p.tanggal}"`, `"${r.bulan || p.bulan}"`, `"${r.tahun || p.tahun}"`,
-        p.iso, r.time, `"${r.semester || ''}"`, `"${r.year || ''}"`,
-        cleanId(r.studentId), `"${r.name}"`, `"${r.className}"`, r.status
+        p.iso, r.time, `"${r.attType || 'Harian Kelas'}"`, `"${r.subject || 'Kelas'}"`, `"${r.teacher || ''}"`,
+        `"${r.semester || ''}"`, `"${r.year || ''}"`, cleanId(r.studentId), `"${r.name}"`, `"${r.className}"`, r.status
       ].join(','));
     });
     const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -1173,8 +1495,10 @@
     renderStudentsAndQR();
     renderRecap();
     renderHolidays();
+    renderTeachersTable();
     refreshManualSelect();
     updateHolidayBanner();
+    updateTeacherHeader();
   }
 
   document.addEventListener('visibilitychange', () => {
@@ -1197,6 +1521,7 @@
   document.getElementById('printPeriodInfo').textContent = `${settings.semester} • TA ${settings.year}`;
 
   setLogDateUI(todayStr());
+  applyTeacherRoleToMode();
   renderAllUI();
   pullFromSheet(true);
   startAutoSync();
