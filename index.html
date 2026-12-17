@@ -10,10 +10,9 @@
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <style>
     :root {
-      --bg: #f1f5f9;
+      --bg: #f8fafc;
       --surface: #ffffff;
       --primary: #1e3a8a;
-      --primary-2: #0284c7;
       --primary-soft: #eff6ff;
       --success: #10b981;
       --success-bg: #ecfdf5;
@@ -27,93 +26,94 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --radius: 16px;
-      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.05);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     body {
-      background: radial-gradient(circle at top left, #dbeafe 0%, #f1f5f9 40%, #f8fafc 100%);
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 240px);
       color: var(--text);
       min-height: 100vh;
       padding: 20px;
       line-height: 1.5;
     }
-    .container { max-width: 1220px; margin: 0 auto; }
+    .container { max-width: 1200px; margin: 0 auto; }
 
     .hero {
-      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #0284c7 100%);
       color: #fff;
-      border-radius: 22px;
-      padding: 20px 24px;
-      margin-bottom: 18px;
-      box-shadow: 0 20px 35px -12px rgba(30, 58, 138, 0.35);
+      border-radius: 20px;
+      padding: 18px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 30px -12px rgba(30, 58, 138, 0.3);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
     }
     .brand-box { display: flex; align-items: center; gap: 14px; }
     .school-logo {
-      width: 64px; height: 64px; object-fit: contain;
-      background: #fff; border-radius: 14px; padding: 4px;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+      width: 60px; height: 60px; object-fit: contain;
+      background: #fff; border-radius: 12px; padding: 4px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     }
-    .hero h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
-    .hero p { font-size: 0.86rem; opacity: 0.92; margin-top: 2px; }
+    .hero h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { font-size: 0.84rem; opacity: 0.92; margin-top: 2px; }
 
     .period-bar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
-      background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(8px);
-      padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px);
+      padding: 9px 12px; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.22);
     }
-    .period-bar label { font-size: 0.74rem; font-weight: 600; opacity: 0.9; display: block; margin-bottom: 2px; }
+    .period-bar label { font-size: 0.72rem; font-weight: 600; opacity: 0.9; display: block; margin-bottom: 2px; }
     .period-bar select {
       background: #fff; color: var(--text); border: none;
-      padding: 7px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
     }
 
-    .sync-banner {
-      background: #fff; border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 12px 16px; margin-bottom: 18px;
+    .sync-strip {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 8px 14px; margin-bottom: 16px;
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
-      box-shadow: var(--shadow);
+      font-size: 0.8rem;
     }
-    .sync-pill {
-      font-size: 0.8rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
-      background: var(--warning-bg); color: #92400e;
+    .sync-dot {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-weight: 700; color: #92400e; background: var(--warning-bg);
+      padding: 3px 10px; border-radius: 999px;
     }
-    .sync-pill.connected { background: var(--success-bg); color: #065f46; }
+    .sync-dot.connected { color: #065f46; background: var(--success-bg); }
 
     .holiday-notice {
-      background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e;
-      border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
-      font-weight: 700; font-size: 0.9rem; display: none;
+      background: #fffbeb; border: 1px solid #fcd34d; color: #92400e;
+      border-radius: 12px; padding: 11px 15px; margin-bottom: 16px;
+      font-weight: 700; font-size: 0.88rem; display: none;
     }
     .holiday-notice.show { display: block; }
 
     .tabs {
       display: inline-flex; flex-wrap: wrap; gap: 6px;
-      background: #fff; padding: 6px; border-radius: 14px;
-      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 18px;
+      background: #fff; padding: 5px; border-radius: 14px;
+      border: 1px solid var(--border); box-shadow: var(--shadow); margin-bottom: 16px;
     }
     .tab-btn {
-      padding: 10px 16px; border: none; background: transparent; color: var(--muted);
-      border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.88rem;
+      padding: 9px 15px; border: none; background: transparent; color: var(--muted);
+      border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 0.86rem;
     }
     .tab-btn.active { background: var(--primary); color: #fff; }
 
     .stats-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 14px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px; margin-bottom: 16px;
     }
     .stat-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px 18px; box-shadow: var(--shadow);
+      padding: 15px 18px; box-shadow: var(--shadow);
       display: flex; align-items: center; justify-content: space-between;
     }
-    .stat-label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-    .stat-val { font-size: 1.6rem; font-weight: 800; margin-top: 2px; }
+    .stat-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .stat-val { font-size: 1.55rem; font-weight: 800; margin-top: 2px; }
 
     .panel { display: none; }
     .panel.active { display: block; }
@@ -126,12 +126,14 @@
       display: flex; flex-wrap: wrap; justify-content: space-between;
       align-items: center; gap: 10px; margin-bottom: 14px;
     }
-    .card h2 { font-size: 1.05rem; font-weight: 800; }
+    .card h2 { font-size: 1.02rem; font-weight: 800; }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
     .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
 
-    input[type="text"], input[type="url"], input[type="date"], select {
+    input[type="text"], input[type="date"], select {
       padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px;
       font-size: 0.86rem; background: #fff; color: var(--text); outline: none;
     }
@@ -140,8 +142,9 @@
 
     button {
       padding: 9px 14px; border: none; border-radius: 10px; cursor: pointer;
-      font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;
+      font-weight: 700; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px;
     }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; }
@@ -150,13 +153,13 @@
 
     .scanner-wrap {
       background: #0f172a; border-radius: 14px; padding: 10px;
-      min-height: 240px; display: flex; align-items: center; justify-content: center;
+      min-height: 235px; display: flex; align-items: center; justify-content: center;
       margin-bottom: 12px; overflow: hidden;
     }
     #reader { width: 100%; max-width: 420px; }
 
     .toast-status {
-      padding: 12px 14px; border-radius: 12px; font-weight: 700; font-size: 0.88rem;
+      padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 0.86rem;
       margin-top: 10px; display: none;
     }
     .toast-status.ok { display: block; background: var(--success-bg); color: #065f46; border: 1px solid #a7f3d0; }
@@ -172,12 +175,12 @@
       text-align: center; background: #fff; break-inside: avoid;
     }
     .qr-logo { width: 34px; height: 34px; object-fit: contain; margin: 0 auto 4px; display: block; }
-    .qr-school { font-size: 0.7rem; font-weight: 800; color: var(--primary); letter-spacing: 0.02em; }
+    .qr-school { font-size: 0.7rem; font-weight: 800; color: var(--primary); }
     .qr-chip {
       display: inline-block; background: var(--primary-soft); color: var(--primary);
       font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin: 4px 0;
     }
-    .qr-name { font-weight: 800; font-size: 0.95rem; }
+    .qr-name { font-weight: 800; font-size: 0.94rem; }
     .qr-meta { font-size: 0.76rem; color: var(--muted); }
     .qr-box { display: flex; justify-content: center; margin: 10px auto; }
 
@@ -206,7 +209,7 @@
       <img src="logo-sd.jpeg" onerror="this.src='logo sd.jpeg'" alt="Logo SDN Pulokalapa III" class="school-logo" />
       <div>
         <h1>Absensi QR SDN Pulokalapa III</h1>
-        <p>Kec. Lemahabang, Kab. Karawang — Otomatis per Hari, Tanggal, Bulan & Tahun</p>
+        <p>Dsn Balongsari Desa Pulokalapa, Kec. Lemahabang, Kab. Karawang</p>
       </div>
     </div>
     <div class="period-bar">
@@ -228,20 +231,17 @@
     </div>
   </header>
 
-  <div id="holidayBanner" class="holiday-notice no-print"></div>
-
-  <div class="sync-banner no-print">
+  <div class="sync-strip no-print">
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-      <span id="syncBadge" class="sync-pill">Belum Terhubung Sheet</span>
-      <label style="font-size:0.8rem; font-weight:600; color:var(--muted); cursor:pointer;">
-        <input type="checkbox" id="autoSyncToggle" checked onchange="toggleAutoSync()" /> Auto-Sinkron tiap 4 detik
+      <span id="syncBadge" class="sync-dot">Menghubungkan...</span>
+      <label style="font-weight:600; color:var(--muted); cursor:pointer;">
+        <input type="checkbox" id="autoSyncToggle" checked onchange="toggleAutoSync()" /> Auto-Sinkron
       </label>
     </div>
-    <div class="form-row grow" style="justify-content:flex-end;">
-      <input type="url" id="gasUrlInput" class="grow" placeholder="Web App URL Google Apps Script (.../exec)" />
-      <button class="btn-primary" onclick="saveGasUrlAndSync()">Hubungkan & Sinkron</button>
-    </div>
+    <button class="btn-outline btn-sm" onclick="pullFromSheet(true)">Sinkronkan Sekarang</button>
   </div>
+
+  <div id="holidayBanner" class="holiday-notice no-print"></div>
 
   <div class="tabs no-print">
     <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan & Log Kehadiran</button>
@@ -255,7 +255,7 @@
       <div>👥</div>
     </div>
     <div class="stat-card">
-      <div><div class="stat-label">Hadir (Tanggal Dipilih)</div><div class="stat-val" id="statHadir" style="color:var(--success);">0</div></div>
+      <div><div class="stat-label">Hadir</div><div class="stat-val" id="statHadir" style="color:var(--success);">0</div></div>
       <div>✅</div>
     </div>
     <div class="stat-card">
@@ -268,7 +268,7 @@
     </div>
   </div>
 
-  <!-- PANEL 1: SCAN & LOG RIWAYAT -->
+  <!-- PANEL 1: SCAN & LOG -->
   <section id="panel-scan" class="panel active">
     <div class="grid-2">
       <div class="card">
@@ -306,16 +306,14 @@
         <div class="card-header">
           <div>
             <h2>Log Kehadiran</h2>
-            <p style="font-size:0.78rem; color:var(--muted);">Log "Hari Ini" otomatis ter-reset setiap pergantian hari. Pilih tanggal/bulan/tahun untuk melihat riwayat.</p>
+            <p style="font-size:0.78rem; color:var(--muted);">Log Hari Ini otomatis ter-reset setiap pergantian hari. Pilih tanggal, bulan, dan tahun untuk riwayat.</p>
           </div>
-          <button class="btn-outline" onclick="resetLogToToday()">Kembali ke Hari Ini</button>
+          <button class="btn-outline btn-sm" onclick="resetLogToToday()">Hari Ini</button>
         </div>
 
         <div class="form-row no-print" style="margin-bottom:12px;">
-          <select id="logDaySelect" onchange="syncDateFromSelectors('log')" title="Tanggal">
-            <option value="">Tgl</option>
-          </select>
-          <select id="logMonthSelect" onchange="syncDateFromSelectors('log')" title="Bulan">
+          <select id="logDaySelect" onchange="syncDateFromSelectors()" title="Tanggal"></select>
+          <select id="logMonthSelect" onchange="syncDateFromSelectors()" title="Bulan">
             <option value="01">Januari</option>
             <option value="02">Februari</option>
             <option value="03">Maret</option>
@@ -329,13 +327,13 @@
             <option value="11">November</option>
             <option value="12">Desember</option>
           </select>
-          <select id="logYearSelect" onchange="syncDateFromSelectors('log')" title="Tahun">
+          <select id="logYearSelect" onchange="syncDateFromSelectors()" title="Tahun">
             <option value="2025">2025</option>
             <option value="2026" selected>2026</option>
             <option value="2027">2027</option>
             <option value="2028">2028</option>
           </select>
-          <input type="date" id="logDatePicker" onchange="syncSelectorsFromDate('log')" />
+          <input type="date" id="logDatePicker" onchange="syncSelectorsFromDate()" />
         </div>
 
         <div id="logSelectedInfo" style="font-size:0.84rem; font-weight:700; color:var(--primary); margin-bottom:8px;"></div>
@@ -399,20 +397,33 @@
   <section id="panel-recap" class="panel">
     <div class="card no-print">
       <div class="card-header">
-        <h2>Pengaturan Hari Libur (Sabtu & Minggu Otomatis Libur)</h2>
+        <h2>Rentang Hari Libur (Sabtu & Minggu Otomatis Libur)</h2>
       </div>
-      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-        Hari <strong>Sabtu</strong> dan <strong>Minggu</strong> otomatis libur tanpa absen. Tambahkan tanggal khusus di bawah untuk libur dadakan, libur semester, atau tanggal merah lainnya.
+      <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+        Sabtu dan Minggu otomatis libur. Untuk libur semester panjang atau libur dadakan, tentukan <strong>Mulai Tanggal</strong> dan <strong>Sampai Tanggal</strong> (bisa sama jika hanya 1 hari).
       </p>
       <div class="form-row">
-        <input type="date" id="holidayDateInput" />
-        <input type="text" id="holidayNoteInput" class="grow" placeholder="Keterangan libur (cth: Libur Semester Ganjil / Libur Dadakan)" />
-        <button class="btn-primary" onclick="addHoliday()">+ Tambah Hari Libur</button>
+        <div class="field-group">
+          <label for="holidayStartInput">Mulai Tanggal</label>
+          <input type="date" id="holidayStartInput" onchange="syncHolidayEndMin()" />
+        </div>
+        <div class="field-group">
+          <label for="holidayEndInput">Sampai Tanggal</label>
+          <input type="date" id="holidayEndInput" />
+        </div>
+        <div class="field-group grow">
+          <label for="holidayNoteInput">Keterangan Libur</label>
+          <input type="text" id="holidayNoteInput" placeholder="Cth: Libur Semester Ganjil / Libur Dadakan" />
+        </div>
+        <div class="field-group" style="align-self:flex-end;">
+          <button class="btn-primary" onclick="addHolidayRange()">+ Simpan Libur</button>
+        </div>
       </div>
-      <div class="table-wrap" style="margin-top:12px;">
+
+      <div class="table-wrap" style="margin-top:14px;">
         <table>
           <thead>
-            <tr><th>Hari</th><th>Tanggal</th><th>Keterangan</th><th>Aksi</th></tr>
+            <tr><th>Rentang Tanggal</th><th>Jumlah Hari</th><th>Keterangan</th><th>Aksi</th></tr>
           </thead>
           <tbody id="holidayListBody"></tbody>
         </table>
@@ -460,12 +471,11 @@
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_pulokalapa_v1_students';
-  const K_RECORDS  = 'qr_pulokalapa_v1_records';
-  const K_HOLIDAYS = 'qr_pulokalapa_v1_holidays';
-  const K_SETTINGS = 'qr_pulokalapa_v1_settings';
-  const K_GAS_URL  = 'qr_pulokalapa_v1_gas_url';
-  const K_CLEARED_AT = 'qr_pulokalapa_v1_cleared_at';
+  const K_STUDENTS = 'qr_pulokalapa_v2_students';
+  const K_RECORDS  = 'qr_pulokalapa_v2_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v2_holidays';
+  const K_SETTINGS = 'qr_pulokalapa_v2_settings';
+  const K_CLEARED_AT = 'qr_pulokalapa_v2_cleared_at';
 
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN_ID = [
@@ -477,7 +487,6 @@
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
   let holidays = JSON.parse(localStorage.getItem(K_HOLIDAYS) || '[]');
   let settings = JSON.parse(localStorage.getItem(K_SETTINGS) || '{"semester":"Semester 1 (Ganjil)","year":"2026/2027"}');
-  let gasUrl   = DEFAULT_GAS_URL || (localStorage.getItem(K_GAS_URL) || '');
   let clearedAt = Number(localStorage.getItem(K_CLEARED_AT) || '0');
 
   let selectedLogDate = todayStr();
@@ -520,6 +529,25 @@
     return { iso: clean, hari: '', tanggal: '', bulan: '', tahun: '', dayIndex: -1 };
   }
 
+  function expandRangeToDates(startIso, endIso) {
+    const s = normalizeDate(startIso);
+    const e = normalizeDate(endIso || startIso);
+    if (!s) return [];
+    const startDt = new Date(s + 'T00:00:00');
+    const endDt = new Date((e || s) + 'T00:00:00');
+    if (isNaN(startDt) || isNaN(endDt) || endDt < startDt) return [s];
+    const out = [];
+    const cur = new Date(startDt);
+    while (cur <= endDt) {
+      const y = cur.getFullYear();
+      const m = String(cur.getMonth() + 1).padStart(2, '0');
+      const d = String(cur.getDate()).padStart(2, '0');
+      out.push(`${y}-${m}-${d}`);
+      cur.setDate(cur.getDate() + 1);
+    }
+    return out;
+  }
+
   function getHolidayInfo(isoStr) {
     const p = getParts(isoStr);
     if (p.dayIndex === 6) return 'Hari Sabtu (Libur Akhir Pekan)';
@@ -556,7 +584,8 @@
     const banner = document.getElementById('holidayBanner');
     const info = getHolidayInfo(todayStr());
     if (info) {
-      banner.textContent = `📅 Hari ini (${getParts(todayStr()).hari}, ${todayStr()}) adalah ${info} — absensi scan dinonaktifkan.`;
+      const p = getParts(todayStr());
+      banner.textContent = `📅 Hari ini (${p.hari}, ${p.tanggal} ${p.bulan} ${p.tahun}) adalah ${info} — absensi scan dinonaktifkan.`;
       banner.classList.add('show');
     } else {
       banner.classList.remove('show');
@@ -573,7 +602,7 @@
   function setSyncBadge(text, connected = false) {
     const b = document.getElementById('syncBadge');
     b.textContent = text;
-    b.className = connected ? 'sync-pill connected' : 'sync-pill';
+    b.className = connected ? 'sync-dot connected' : 'sync-dot';
   }
 
   function mergeStudents(remoteList, localList) {
@@ -654,23 +683,11 @@
     return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
   }
 
-  async function saveGasUrlAndSync() {
-    const typed = document.getElementById('gasUrlInput').value.trim();
-    gasUrl = typed || DEFAULT_GAS_URL || '';
-    localStorage.setItem(K_GAS_URL, gasUrl);
-    if (!gasUrl) {
-      setSyncBadge('Belum Terhubung Sheet', false);
-      return;
-    }
-    await pullFromSheet(true);
-    startAutoSync();
-  }
-
   async function pullFromSheet(forceRender = false) {
-    if (!gasUrl || isSyncing) return;
+    if (!DEFAULT_GAS_URL || isSyncing) return;
     isSyncing = true;
     try {
-      const res = await fetch(`${gasUrl}?t=${Date.now()}`);
+      const res = await fetch(`${DEFAULT_GAS_URL}?t=${Date.now()}`);
       const data = await res.json();
       if (data.ok) {
         const prevS = JSON.stringify(students);
@@ -685,25 +702,25 @@
         if (forceRender || JSON.stringify(students) !== prevS || JSON.stringify(records) !== prevR || JSON.stringify(holidays) !== prevH) {
           renderAllUI();
         }
-        setSyncBadge('Sinkron dengan Google Sheets ✓', true);
+        setSyncBadge('Tersinkron ✓', true);
       } else {
         setSyncBadge('Gagal Sinkron', false);
       }
     } catch {
-      setSyncBadge('Cek Koneksi / URL Sheet', false);
+      setSyncBadge('Cek Koneksi', false);
     } finally {
       isSyncing = false;
     }
   }
 
   async function pushToSheet(payload) {
-    if (!gasUrl) return;
+    if (!DEFAULT_GAS_URL) return;
     if (payload.action === 'upsertAttendance' && payload.record) {
       const key = `${normalizeDate(payload.record.date)}__${cleanId(payload.record.studentId)}`;
       pendingPushes.set(key, { record: payload.record, sentAt: Date.now() });
     }
     try {
-      await fetch(gasUrl, {
+      await fetch(DEFAULT_GAS_URL, {
         method: 'POST',
         mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -711,13 +728,13 @@
       });
       setTimeout(() => { pullFromSheet(true); }, 1800);
     } catch {
-      setSyncBadge('Gagal Kirim ke Sheet', false);
+      setSyncBadge('Gagal Kirim', false);
     }
   }
 
   function startAutoSync() {
     stopAutoSync();
-    if (!gasUrl || !document.getElementById('autoSyncToggle').checked) return;
+    if (!document.getElementById('autoSyncToggle').checked) return;
     syncTimer = setInterval(() => {
       if (document.visibilityState === 'visible') {
         pullFromSheet(false);
@@ -733,11 +750,8 @@
   }
 
   function toggleAutoSync() {
-    if (document.getElementById('autoSyncToggle').checked) {
-      startAutoSync();
-    } else {
-      stopAutoSync();
-    }
+    if (document.getElementById('autoSyncToggle').checked) startAutoSync();
+    else stopAutoSync();
   }
 
   function playBeep() {
@@ -808,8 +822,7 @@
     const d = document.getElementById('logDaySelect').value;
     const maxDay = new Date(Number(y), Number(m), 0).getDate();
     const safeDay = Math.min(Number(d), maxDay);
-    const iso = `${y}-${m}-${String(safeDay).padStart(2, '0')}`;
-    setLogDateUI(iso);
+    setLogDateUI(`${y}-${m}-${String(safeDay).padStart(2, '0')}`);
   }
 
   function syncSelectorsFromDate() {
@@ -819,6 +832,17 @@
 
   function resetLogToToday() {
     setLogDateUI(todayStr());
+  }
+
+  function syncHolidayEndMin() {
+    const startVal = document.getElementById('holidayStartInput').value;
+    const endEl = document.getElementById('holidayEndInput');
+    if (startVal) {
+      endEl.min = startVal;
+      if (!endEl.value || endEl.value < startVal) {
+        endEl.value = startVal;
+      }
+    }
   }
 
   async function addStudent() {
@@ -871,7 +895,7 @@
         <div class="qr-name">${s.name}</div>
         <div class="qr-meta">NIS: ${s.id}</div>
         <div class="qr-box" id="qr-box-${i}"></div>
-        <button class="btn-outline no-print" style="padding:4px 10px; font-size:0.75rem;" onclick="deleteStudent('${s.id.replace(/'/g, "\\'")}')">Hapus</button>
+        <button class="btn-outline btn-sm no-print" onclick="deleteStudent('${s.id.replace(/'/g, "\\'")}')">Hapus</button>
       `;
       wrap.appendChild(card);
       new QRCode(document.getElementById(`qr-box-${i}`), {
@@ -881,10 +905,10 @@
     });
   }
 
-  async function upsertAttendance(student, status, allowOnHoliday = false) {
+  async function upsertAttendance(student, status) {
     const today = todayStr();
     const holidayInfo = getHolidayInfo(today);
-    if (holidayInfo && !allowOnHoliday) {
+    if (holidayInfo) {
       showToast(`Tidak bisa absen: ${holidayInfo}.`, 'warn');
       return;
     }
@@ -930,7 +954,7 @@
     const status = document.getElementById('manualStatus').value;
     const student = students.find(s => cleanId(s.id) === cleanId(id));
     if (!student) return alert('Pilih siswa terlebih dahulu.');
-    upsertAttendance(student, status, false);
+    upsertAttendance(student, status);
   }
 
   function onScanSuccess(raw) {
@@ -951,17 +975,15 @@
       showToast(`QR tidak terdaftar (${raw}).`, 'err');
       return;
     }
-    upsertAttendance(student, 'Hadir', false);
+    upsertAttendance(student, 'Hadir');
   }
 
   async function startCamera(facingMode = 'environment') {
     if (getHolidayInfo(todayStr())) {
-      showToast(`Hari ini libur (${getHolidayInfo(todayStr())}). Kamera absensi dinonaktifkan.`, 'warn');
+      showToast(`Hari ini libur (${getHolidayInfo(todayStr())}). Kamera dinonaktifkan.`, 'warn');
       return;
     }
-    if (html5QrCode) {
-      await stopCamera();
-    }
+    if (html5QrCode) await stopCamera();
     html5QrCode = new Html5Qrcode('reader');
     try {
       await html5QrCode.start(
@@ -1006,45 +1028,86 @@
       : `<tr><td colspan="4" style="color:var(--muted);">${holidayInfo ? holidayInfo : 'Belum ada data absensi pada tanggal ini.'}</td></tr>`;
   }
 
-  async function addHoliday() {
-    const d = normalizeDate(document.getElementById('holidayDateInput').value);
+  async function addHolidayRange() {
+    const startVal = normalizeDate(document.getElementById('holidayStartInput').value);
+    const endVal = normalizeDate(document.getElementById('holidayEndInput').value || startVal);
     const note = document.getElementById('holidayNoteInput').value.trim() || 'Hari Libur';
-    if (!d) return alert('Pilih tanggal libur terlebih dahulu.');
-    const idx = holidays.findIndex(h => normalizeDate(h.date) === d);
-    if (idx >= 0) holidays[idx].note = note;
-    else holidays.push({ date: d, note });
+    if (!startVal) return alert('Pilih tanggal mulai libur terlebih dahulu.');
+    if (endVal < startVal) return alert('Tanggal sampai tidak boleh lebih awal dari tanggal mulai.');
+
+    const dates = expandRangeToDates(startVal, endVal);
+    for (const d of dates) {
+      const idx = holidays.findIndex(h => normalizeDate(h.date) === d);
+      if (idx >= 0) holidays[idx].note = note;
+      else holidays.push({ date: d, note });
+    }
     holidays.sort((a, b) => a.date.localeCompare(b.date));
     document.getElementById('holidayNoteInput').value = '';
     saveLocal();
     renderHolidays();
     updateHolidayBanner();
-    await pushToSheet({ action: 'addHoliday', holiday: { date: d, note } });
+
+    for (const d of dates) {
+      await pushToSheet({ action: 'addHoliday', holiday: { date: d, note } });
+    }
   }
 
-  async function deleteHoliday(d) {
-    if (!confirm('Hapus tanggal libur ini?')) return;
-    holidays = holidays.filter(h => normalizeDate(h.date) !== normalizeDate(d));
+  function groupHolidaysForDisplay() {
+    if (!holidays.length) return [];
+    const sorted = [...holidays].sort((a, b) => a.date.localeCompare(b.date));
+    const groups = [];
+    let cur = { start: sorted[0].date, end: sorted[0].date, note: sorted[0].note, days: [sorted[0].date] };
+
+    for (let i = 1; i < sorted.length; i++) {
+      const prevDt = new Date(cur.end + 'T00:00:00');
+      prevDt.setDate(prevDt.getDate() + 1);
+      const nextExpected = `${prevDt.getFullYear()}-${String(prevDt.getMonth() + 1).padStart(2, '0')}-${String(prevDt.getDate()).padStart(2, '0')}`;
+      if (sorted[i].date === nextExpected && sorted[i].note === cur.note) {
+        cur.end = sorted[i].date;
+        cur.days.push(sorted[i].date);
+      } else {
+        groups.push(cur);
+        cur = { start: sorted[i].date, end: sorted[i].date, note: sorted[i].note, days: [sorted[i].date] };
+      }
+    }
+    groups.push(cur);
+    return groups;
+  }
+
+  async function deleteHolidayGroup(daysJsonStr) {
+    if (!confirm('Hapus pengaturan hari libur ini?')) return;
+    const targetDays = JSON.parse(decodeURIComponent(daysJsonStr));
+    const targetSet = new Set(targetDays.map(normalizeDate));
+    holidays = holidays.filter(h => !targetSet.has(normalizeDate(h.date)));
     saveLocal();
     renderHolidays();
     updateHolidayBanner();
-    await pushToSheet({ action: 'deleteHoliday', date: d });
+    for (const d of targetDays) {
+      await pushToSheet({ action: 'deleteHoliday', date: d });
+    }
   }
 
   function renderHolidays() {
     const tbody = document.getElementById('holidayListBody');
-    tbody.innerHTML = holidays.length
-      ? holidays.map(h => {
-          const p = getParts(h.date);
+    const groups = groupHolidaysForDisplay();
+    tbody.innerHTML = groups.length
+      ? groups.map(g => {
+          const pStart = getParts(g.start);
+          const pEnd = getParts(g.end);
+          const rangeText = g.start === g.end
+            ? `${pStart.hari}, ${pStart.tanggal} ${pStart.bulan} ${pStart.tahun}`
+            : `${pStart.tanggal} ${pStart.bulan} ${pStart.tahun} s.d. ${pEnd.tanggal} ${pEnd.bulan} ${pEnd.tahun}`;
+          const encoded = encodeURIComponent(JSON.stringify(g.days));
           return `
             <tr>
-              <td>${p.hari}</td>
-              <td>${p.tanggal} ${p.bulan} ${p.tahun} (${p.iso})</td>
-              <td>${h.note}</td>
-              <td><button class="btn-outline" style="padding:4px 9px; font-size:0.75rem;" onclick="deleteHoliday('${p.iso}')">Hapus</button></td>
+              <td><strong>${rangeText}</strong></td>
+              <td>${g.days.length} hari</td>
+              <td>${g.note}</td>
+              <td><button class="btn-outline btn-sm" onclick="deleteHolidayGroup('${encoded}')">Hapus</button></td>
             </tr>
           `;
         }).join('')
-      : '<tr><td colspan="4" style="color:var(--muted);">Belum ada hari libur tambahan (Sabtu & Minggu otomatis libur).</td></tr>';
+      : '<tr><td colspan="4" style="color:var(--muted);">Belum ada libur tambahan (Sabtu & Minggu otomatis libur).</td></tr>';
   }
 
   function renderRecap() {
@@ -1120,28 +1183,23 @@
         selectedLogDate = todayStr();
       }
       setLogDateUI(selectedLogDate);
-      if (gasUrl) pullFromSheet(true);
+      pullFromSheet(true);
     }
   });
 
-  if (gasUrl) {
-    localStorage.setItem(K_GAS_URL, gasUrl);
-  }
-
   populateDaySelect();
   document.getElementById('recapDate').value = todayStr();
-  document.getElementById('holidayDateInput').value = todayStr();
+  document.getElementById('holidayStartInput').value = todayStr();
+  document.getElementById('holidayEndInput').value = todayStr();
+  document.getElementById('holidayEndInput').min = todayStr();
   document.getElementById('schoolSemester').value = settings.semester || 'Semester 1 (Ganjil)';
   document.getElementById('schoolYear').value = settings.year || '2026/2027';
   document.getElementById('printPeriodInfo').textContent = `${settings.semester} • TA ${settings.year}`;
-  document.getElementById('gasUrlInput').value = gasUrl;
 
   setLogDateUI(todayStr());
   renderAllUI();
-  if (gasUrl) {
-    pullFromSheet(true);
-    startAutoSync();
-  }
+  pullFromSheet(true);
+  startAutoSync();
 </script>
 </body>
 </html>
