@@ -36,6 +36,7 @@
       min-height: 100vh;
       padding: 20px;
       line-height: 1.5;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     /* HALAMAN AUTH (TERPISAH SEBELUM MASUK UTAMA) */
@@ -44,6 +45,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+    .auth-shell.dark-auth {
+      color: #f1f5f9;
+    }
+    body.auth-dark-active {
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 65%, #020617 100%);
+      color: #f1f5f9;
     }
     .auth-card {
       width: 100%;
@@ -54,6 +62,17 @@
       padding: 26px 24px;
       box-shadow: 0 20px 40px -15px rgba(30, 58, 138, 0.16);
     }
+    .auth-shell.dark-auth .auth-card {
+      background: #1e293b;
+      border-color: #334155;
+      color: #f8fafc;
+      box-shadow: 0 24px 48px -15px rgba(0, 0, 0, 0.65);
+    }
+    .auth-top-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 10px;
+    }
     .auth-brand {
       display: flex;
       align-items: center;
@@ -62,13 +81,18 @@
       margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
+    .auth-shell.dark-auth .auth-brand {
+      border-bottom-color: #334155;
+    }
     .school-logo {
       width: 60px; height: 60px; object-fit: contain;
       background: #fff; border-radius: 12px; padding: 4px;
       border: 1px solid var(--border);
     }
     .auth-brand h1 { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .auth-shell.dark-auth .auth-brand h1 { color: #93c5fd; }
     .auth-brand p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .auth-shell.dark-auth .auth-brand p { color: #94a3b8; }
 
     .auth-switch {
       display: grid;
@@ -79,6 +103,9 @@
       border-radius: 12px;
       margin-bottom: 18px;
     }
+    .auth-shell.dark-auth .auth-switch {
+      background: #0f172a;
+    }
     .auth-switch button {
       width: 100%;
       justify-content: center;
@@ -87,9 +114,27 @@
       background: transparent;
       color: var(--muted);
     }
+    .auth-shell.dark-auth .auth-switch button {
+      color: #94a3b8;
+    }
     .auth-switch button.active {
       background: var(--primary);
       color: #fff;
+    }
+    .auth-shell.dark-auth .field-group label {
+      color: #cbd5e1;
+    }
+    .auth-shell.dark-auth input[type="text"],
+    .auth-shell.dark-auth input[type="password"],
+    .auth-shell.dark-auth select {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+    .auth-shell.dark-auth .btn-outline {
+      background: #0f172a;
+      border-color: #334155;
+      color: #e2e8f0;
     }
 
     /* TAMPILAN UTAMA ABSENSI */
@@ -268,6 +313,10 @@
 <!-- 1. HALAMAN LOGIN & DAFTAR AKUN GURU (TERPISAH SEBELUM MASUK UTAMA) -->
 <div id="authView" class="auth-shell">
   <div class="auth-card">
+    <div class="auth-top-bar">
+      <button id="authThemeBtn" class="btn-outline btn-sm" onclick="toggleAuthTheme()">🌙 Mode Gelap</button>
+    </div>
+
     <div class="auth-brand">
       <img src="logo-sd.jpeg" onerror="this.src='logo sd.jpeg'" alt="Logo SDN Pulokalapa III" class="school-logo" />
       <div>
@@ -299,11 +348,11 @@
     <div id="registerFormBox" style="display:none;">
       <div class="field-group">
         <label for="regName">Nama Lengkap Guru</label>
-        <input type="text" id="regName" placeholder="Cth: Eyoh Rahmawati, S.Pd" />
+        <input type="text" id="regName" placeholder="Cth: Faqih, S.Pd" />
       </div>
       <div class="field-group">
         <label for="regUsername">Username Baru</label>
-        <input type="text" id="regUsername" placeholder="Cth: eyoh_kls5" autocomplete="username" />
+        <input type="text" id="regUsername" placeholder="Cth: faqih_spd" autocomplete="username" />
       </div>
       <div class="field-group">
         <label for="regPassword">Password Baru</label>
@@ -420,7 +469,7 @@
           <div class="card-header">
             <h2>Kamera Pemindai QR</h2>
             <label style="font-size:0.82rem; font-weight:600; color:var(--muted);">
-              <input type="checkbox" id="soundToggle" checked /> Suara Bip
+              <input type="checkbox" id="soundToggle" checked /> Suara Sapaan
             </label>
           </div>
 
@@ -534,6 +583,7 @@
         <div class="form-row" style="margin-top:10px;">
           <input type="text" id="studentId" placeholder="NIS / Kode Unik (cth: S001)" />
           <input type="text" id="studentName" class="grow" placeholder="Nama Lengkap Siswa" />
+          <input type="text" id="studentNickname" placeholder="Nama Panggilan (cth: Adit)" />
           <select id="studentClass">
             <option value="Kelas 1">Kelas 1</option>
             <option value="Kelas 2">Kelas 2</option>
@@ -674,13 +724,14 @@
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_pulokalapa_v4_students';
-  const K_RECORDS  = 'qr_pulokalapa_v4_records';
-  const K_HOLIDAYS = 'qr_pulokalapa_v4_holidays';
-  const K_TEACHERS = 'qr_pulokalapa_v4_teachers';
-  const K_SESSION  = 'qr_pulokalapa_v4_session';
-  const K_SETTINGS = 'qr_pulokalapa_v4_settings';
-  const K_CLEARED_AT = 'qr_pulokalapa_v4_cleared_at';
+  const K_STUDENTS = 'qr_pulokalapa_v6_students';
+  const K_RECORDS  = 'qr_pulokalapa_v6_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v6_holidays';
+  const K_TEACHERS = 'qr_pulokalapa_v6_teachers';
+  const K_SESSION  = 'qr_pulokalapa_v6_session';
+  const K_SETTINGS = 'qr_pulokalapa_v6_settings';
+  const K_CLEARED_AT = 'qr_pulokalapa_v6_cleared_at';
+  const K_AUTH_THEME = 'qr_pulokalapa_v6_auth_theme';
 
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN_ID = [
@@ -695,6 +746,7 @@
   let currentTeacher = JSON.parse(localStorage.getItem(K_SESSION) || 'null');
   let settings = JSON.parse(localStorage.getItem(K_SETTINGS) || '{"semester":"Semester 1 (Ganjil)","year":"2026/2027"}');
   let clearedAt = Number(localStorage.getItem(K_CLEARED_AT) || '0');
+  let authTheme = localStorage.getItem(K_AUTH_THEME) || 'light';
 
   let selectedLogDate = todayStr();
   let html5QrCode = null;
@@ -704,12 +756,28 @@
   let isSyncing = false;
   let pendingPushes = new Map();
 
+  function applyAuthTheme() {
+    const authEl = document.getElementById('authView');
+    const btn = document.getElementById('authThemeBtn');
+    const isDark = authTheme === 'dark' && !currentTeacher;
+    document.body.classList.toggle('auth-dark-active', isDark);
+    authEl.classList.toggle('dark-auth', authTheme === 'dark');
+    btn.textContent = authTheme === 'dark' ? '☀️ Mode Terang' : '🌙 Mode Gelap';
+  }
+
+  function toggleAuthTheme() {
+    authTheme = authTheme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(K_AUTH_THEME, authTheme);
+    applyAuthTheme();
+  }
+
   function updateAuthVisibility() {
     const authEl = document.getElementById('authView');
     const mainEl = document.getElementById('mainAppView');
     if (currentTeacher) {
       authEl.style.display = 'none';
       mainEl.classList.add('active');
+      document.body.classList.remove('auth-dark-active');
       applyTeacherRoleToMode();
       renderAllUI();
       startAutoSync();
@@ -718,6 +786,7 @@
       stopAutoSync();
       mainEl.classList.remove('active');
       authEl.style.display = 'flex';
+      applyAuthTheme();
     }
   }
 
@@ -982,11 +1051,30 @@
     const map = new Map();
     (remoteList || []).forEach(s => {
       const id = cleanId(s.id);
-      if (id) map.set(id, { id, name: String(s.name || '').trim(), className: String(s.className || '').trim() });
+      if (id) {
+        map.set(id, {
+          id,
+          name: String(s.name || '').trim(),
+          nickname: String(s.nickname || '').trim(),
+          className: String(s.className || '').trim()
+        });
+      }
     });
     (localList || []).forEach(s => {
       const id = cleanId(s.id);
-      if (id && !map.has(id)) map.set(id, { id, name: String(s.name || '').trim(), className: String(s.className || '').trim() });
+      if (id) {
+        const existing = map.get(id);
+        if (!existing) {
+          map.set(id, {
+            id,
+            name: String(s.name || '').trim(),
+            nickname: String(s.nickname || '').trim(),
+            className: String(s.className || '').trim()
+          });
+        } else if (!existing.nickname && s.nickname) {
+          existing.nickname = String(s.nickname).trim();
+        }
+      }
     });
     return Array.from(map.values());
   }
@@ -1147,16 +1235,67 @@
     else stopAutoSync();
   }
 
-  function playBeep() {
+  function getNickname(student) {
+    if (student && typeof student === 'object' && String(student.nickname || '').trim()) {
+      return String(student.nickname).trim();
+    }
+    const clean = String((student && student.name) || student || '').trim();
+    if (!clean) return 'Adik';
+    return clean.split(/\s+/)[0] || clean;
+  }
+
+  function pickIndonesianFemaleVoice(voices) {
+    const idVoices = (voices || []).filter(v =>
+      String(v.lang || '').toLowerCase().replace('_', '-').startsWith('id')
+    );
+    if (!idVoices.length) return null;
+
+    const femaleKeywords = ['gadis', 'damayanti', 'female', 'wanita', 'ayu', 'rina', 'wati', 'sari'];
+    const scored = idVoices.map(v => {
+      const nameLower = String(v.name || '').toLowerCase();
+      let score = 0;
+      if (femaleKeywords.some(k => nameLower.includes(k))) score += 20;
+      if (nameLower.includes('google')) score += 10;
+      if (nameLower.includes('natural') || nameLower.includes('neural')) score += 15;
+      if (nameLower.includes('male') || nameLower.includes('pria') || nameLower.includes('ardi')) score -= 20;
+      return { voice: v, score };
+    });
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored[0].voice;
+  }
+
+  function speakGreeting(student) {
     if (!document.getElementById('soundToggle').checked) return;
+    if (!('speechSynthesis' in window)) return;
+
+    const nickname = getNickname(student);
+    const text = `Halo, ${nickname}, Semangat belajarnya ya...`;
+
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      gain.gain.setValueAtTime(0.15, ctx.currentTime);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.12);
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'id-ID';
+      utter.rate = 0.94;
+      utter.pitch = 1.12;
+      utter.volume = 1;
+
+      const applyVoiceAndSpeak = () => {
+        const voices = window.speechSynthesis.getVoices();
+        const chosen = pickIndonesianFemaleVoice(voices);
+        if (chosen) utter.voice = chosen;
+        window.speechSynthesis.speak(utter);
+      };
+
+      if (window.speechSynthesis.getVoices().length > 0) {
+        applyVoiceAndSpeak();
+      } else {
+        window.speechSynthesis.onvoiceschanged = () => {
+          applyVoiceAndSpeak();
+          window.speechSynthesis.onvoiceschanged = null;
+        };
+        applyVoiceAndSpeak();
+      }
     } catch {}
   }
 
@@ -1243,14 +1382,16 @@
   async function addStudent() {
     const id = document.getElementById('studentId').value.trim();
     const name = document.getElementById('studentName').value.trim();
+    const nickname = document.getElementById('studentNickname').value.trim() || (name.split(/\s+/)[0] || '');
     const className = document.getElementById('studentClass').value;
     if (!id || !name) return alert('Isi NIS dan Nama Siswa terlebih dahulu.');
     if (students.some(s => cleanId(s.id).toLowerCase() === id.toLowerCase())) return alert('NIS sudah terdaftar.');
 
-    const newStudent = { id, name, className };
+    const newStudent = { id, name, nickname, className };
     students.push(newStudent);
     document.getElementById('studentId').value = '';
     document.getElementById('studentName').value = '';
+    document.getElementById('studentNickname').value = '';
     saveLocal();
     renderAllUI();
     await pushToSheet({ action: 'addStudent', student: newStudent });
@@ -1283,6 +1424,7 @@
       return;
     }
     list.forEach((s, i) => {
+      const nick = getNickname(s);
       const card = document.createElement('div');
       card.className = 'qr-card';
       card.innerHTML = `
@@ -1290,13 +1432,13 @@
         <div class="qr-school">SDN PULOKALAPA III</div>
         <span class="qr-chip">${s.className}</span>
         <div class="qr-name">${s.name}</div>
-        <div class="qr-meta">NIS: ${s.id}</div>
+        <div class="qr-meta">Panggilan: ${nick} • NIS: ${s.id}</div>
         <div class="qr-box" id="qr-box-${i}"></div>
         <button class="btn-outline btn-sm no-print" onclick="deleteStudent('${s.id.replace(/'/g, "\\'")}')">Hapus</button>
       `;
       wrap.appendChild(card);
       new QRCode(document.getElementById(`qr-box-${i}`), {
-        text: JSON.stringify({ id: s.id, name: s.name, cls: s.className }),
+        text: JSON.stringify({ id: s.id, name: s.name, nickname: nick, cls: s.className }),
         width: 118, height: 118, correctLevel: QRCode.CorrectLevel.M
       });
     });
@@ -1351,7 +1493,9 @@
     setLogDateUI(today);
     saveLocal();
     renderAllUI();
-    playBeep();
+    if (status === 'Hadir') {
+      speakGreeting(student);
+    }
     showToast(`${status} [${meta.attType}]: ${student.name} (${student.className}) tercatat.`, 'ok');
     await pushToSheet({ action: 'upsertAttendance', record: rec });
   }
