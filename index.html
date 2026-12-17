@@ -188,7 +188,7 @@
   <header class="hero no-print">
     <div>
       <h1>Absensi QR Code + Google Sheets</h1>
-      <p>Log hadir & data siswa sama di HP maupun laptop</p>
+      <p>Tampilan & status kehadiran sinkron di HP maupun laptop</p>
     </div>
     <div class="period-bar">
       <div>
@@ -213,7 +213,7 @@
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <span id="syncBadge" class="sync-pill">Belum Terhubung Sheet</span>
       <label style="font-size:0.8rem; font-weight:600; color:var(--muted); cursor:pointer;">
-        <input type="checkbox" id="autoSyncToggle" checked onchange="toggleAutoSync()" /> Auto-Sinkron tiap 5 detik
+        <input type="checkbox" id="autoSyncToggle" checked onchange="toggleAutoSync()" /> Auto-Sinkron tiap 4 detik
       </label>
     </div>
     <div class="form-row grow" style="justify-content:flex-end;">
@@ -267,7 +267,7 @@
         <div id="scanStatus" class="toast-status"></div>
 
         <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-        <h2 style="margin-bottom:10px; font-size:0.94rem;">Input Manual (Izin / Sakit / Alfa)</h2>
+        <h2 style="margin-bottom:10px; font-size:0.94rem;">Input / Ubah Manual (Hadir / Izin / Sakit / Alfa)</h2>
         <div class="form-row">
           <select id="manualStudent" class="grow"></select>
           <select id="manualStatus">
@@ -276,7 +276,7 @@
             <option value="Sakit">Sakit</option>
             <option value="Alfa">Alfa</option>
           </select>
-          <button class="btn-soft" onclick="addManualAttendance()">Catat</button>
+          <button class="btn-soft" onclick="addManualAttendance()">Catat / Ubah</button>
         </div>
       </div>
 
@@ -379,11 +379,11 @@
 </div>
 
 <script>
-  const K_STUDENTS = 'qr_absen_v5_students';
-  const K_RECORDS  = 'qr_absen_v5_records';
-  const K_SETTINGS = 'qr_absen_v5_settings';
-  const K_GAS_URL  = 'qr_absen_v5_gas_url';
-  const K_CLEARED_AT = 'qr_absen_v5_cleared_at';
+  const K_STUDENTS = 'qr_absen_v6_students';
+  const K_RECORDS  = 'qr_absen_v6_records';
+  const K_SETTINGS = 'qr_absen_v6_settings';
+  const K_GAS_URL  = 'qr_absen_v6_gas_url';
+  const K_CLEARED_AT = 'qr_absen_v6_cleared_at';
 
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
@@ -490,8 +490,11 @@
         if (Date.now() - clearedAt > 4000) {
           map.set(key, localItem);
         }
-      } else if ((localItem.ts || 0) > (map.get(key).ts || 0) + 1500) {
-        map.set(key, localItem);
+      } else {
+        const remoteItem = map.get(key);
+        if ((localItem.ts || 0) > (remoteItem.ts || 0) + 2500) {
+          map.set(key, localItem);
+        }
       }
     });
 
@@ -550,7 +553,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      setTimeout(() => { pullFromSheet(true); }, 1500);
+      setTimeout(() => { pullFromSheet(true); }, 1400);
     } catch {
       setSyncBadge('Gagal Kirim ke Sheet', false);
     }
@@ -563,7 +566,7 @@
       if (document.visibilityState === 'visible') {
         pullFromSheet(false);
       }
-    }, 5000);
+    }, 4000);
   }
 
   function stopAutoSync() {
