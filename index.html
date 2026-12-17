@@ -188,7 +188,7 @@
   <header class="hero no-print">
     <div>
       <h1>Absensi QR Code + Google Sheets</h1>
-      <p>Sinkron otomatis antara HP & laptop lewat Google Sheets</p>
+      <p>Log hadir & data siswa sama di HP maupun laptop</p>
     </div>
     <div class="period-bar">
       <div>
@@ -379,21 +379,39 @@
 </div>
 
 <script>
-  const K_STUDENTS = 'qr_absen_v4_students';
-  const K_RECORDS  = 'qr_absen_v4_records';
-  const K_SETTINGS = 'qr_absen_v4_settings';
-  const K_GAS_URL  = 'qr_absen_v4_gas_url';
+  const K_STUDENTS = 'qr_absen_v5_students';
+  const K_RECORDS  = 'qr_absen_v5_records';
+  const K_SETTINGS = 'qr_absen_v5_settings';
+  const K_GAS_URL  = 'qr_absen_v5_gas_url';
+  const K_CLEARED_AT = 'qr_absen_v5_cleared_at';
 
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
   let settings = JSON.parse(localStorage.getItem(K_SETTINGS) || '{"semester":"Semester 1 (Ganjil)","year":"2026/2027"}');
   let gasUrl   = localStorage.getItem(K_GAS_URL) || '';
+  let clearedAt = Number(localStorage.getItem(K_CLEARED_AT) || '0');
 
   let html5QrCode = null;
   let lastCode = '';
   let lastTime = 0;
   let syncTimer = null;
   let isSyncing = false;
+
+  function normalizeDate(val) {
+    if (!val) return '';
+    const s = String(val).replace(/^'/, '').trim();
+    const m = s.match(/^(\d{4}-\d{2}-\d{2})/);
+    if (m) return m[1];
+    const parsed = new Date(s);
+    if (!isNaN(parsed)) {
+      return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
+    }
+    return s;
+  }
+
+  function cleanId(val) {
+    return String(val || '').replace(/^'/, '').trim();
+  }
 
   function todayStr() {
     const d = new Date();
@@ -408,6 +426,7 @@
     localStorage.setItem(K_STUDENTS, JSON.stringify(students));
     localStorage.setItem(K_RECORDS, JSON.stringify(records));
     localStorage.setItem(K_SETTINGS, JSON.stringify(settings));
+    localStorage.setItem(K_CLEARED_AT, String(clearedAt));
     updateStats();
   }
 
@@ -424,6 +443,65 @@
     b.className = connected ? 'sync-pill connected' : 'sync-pill';
   }
 
+  function mergeStudents(remoteList, localList) {
+    const map = new Map();
+    (remoteList || []).forEach(s => {
+      const id = cleanId(s.id);
+      if (id) map.set(id, { id, name: String(s.name || '').trim(), className: String(s.className || '').trim() });
+    });
+    (localList || []).forEach(s => {
+      const id = cleanId(s.id);
+      if (id && !map.has(id)) {
+        map.set(id, { id, name: String(s.name || '').trim(), className: String(s.className || '').trim() });
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  function mergeRecords(remoteList, localList) {
+    const normalizedRemote = (remoteList || []).map(r => ({
+      date: normalizeDate(r.date),
+      time: cleanId(r.time),
+      semester: String(r.semester || '').trim(),
+      year: String(r.year || '').trim(),
+      studentId: cleanId(r.studentId),
+      name: String(r.name || '').trim(),
+      className: String(r.className || '').trim(),
+      status: String(r.status || 'Hadir').trim(),
+      ts: Number(r.ts || 0)
+    })).filter(r => r.date && r.studentId);
+
+    if (Date.now() - clearedAt < 4000 && normalizedRemote.length === 0) {
+      return [];
+    }
+
+    const map = new Map();
+    normalizedRemote.forEach(r => {
+      map.set(`${r.date}__${r.studentId}`, r);
+    });
+
+    (localList || []).forEach(r => {
+      const d = normalizeDate(r.date);
+      const sid = cleanId(r.studentId);
+      if (!d || !sid) return;
+      const key = `${d}__${sid}`;
+      const localItem = { ...r, date: d, studentId: sid, time: cleanId(r.time) };
+      if (!map.has(key)) {
+        if (Date.now() - clearedAt > 4000) {
+          map.set(key, localItem);
+        }
+      } else if ((localItem.ts || 0) > (map.get(key).ts || 0) + 1500) {
+        map.set(key, localItem);
+      }
+    });
+
+    return Array.from(map.values()).sort((a, b) => {
+      const ka = `${a.date} ${a.time}`;
+      const kb = `${b.date} ${b.time}`;
+      return kb.localeCompare(ka);
+    });
+  }
+
   async function saveGasUrlAndSync() {
     gasUrl = document.getElementById('gasUrlInput').value.trim();
     localStorage.setItem(K_GAS_URL, gasUrl);
@@ -431,27 +509,25 @@
       setSyncBadge('Belum Terhubung Sheet', false);
       return;
     }
-    await pullFromSheet();
+    await pullFromSheet(true);
     startAutoSync();
   }
 
-  async function pullFromSheet() {
+  async function pullFromSheet(forceRender = false) {
     if (!gasUrl || isSyncing) return;
     isSyncing = true;
     try {
       const res = await fetch(`${gasUrl}?t=${Date.now()}`);
       const data = await res.json();
       if (data.ok) {
-        const nextStudents = data.students || [];
-        const nextRecords = data.records || [];
-        const changed =
-          JSON.stringify(nextStudents) !== JSON.stringify(students) ||
-          JSON.stringify(nextRecords) !== JSON.stringify(records);
+        const prevS = JSON.stringify(students);
+        const prevR = JSON.stringify(records);
 
-        students = nextStudents;
-        records = nextRecords;
+        students = mergeStudents(data.students || [], students);
+        records = mergeRecords(data.records || [], records);
         saveLocal();
-        if (changed) {
+
+        if (forceRender || JSON.stringify(students) !== prevS || JSON.stringify(records) !== prevR) {
           renderAllUI();
         }
         setSyncBadge('Sinkron dengan Google Sheets ✓', true);
@@ -474,7 +550,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      setTimeout(() => { pullFromSheet(); }, 1200);
+      setTimeout(() => { pullFromSheet(true); }, 1500);
     } catch {
       setSyncBadge('Gagal Kirim ke Sheet', false);
     }
@@ -485,7 +561,7 @@
     if (!gasUrl || !document.getElementById('autoSyncToggle').checked) return;
     syncTimer = setInterval(() => {
       if (document.visibilityState === 'visible') {
-        pullFromSheet();
+        pullFromSheet(false);
       }
     }, 5000);
   }
@@ -534,11 +610,11 @@
 
   function updateStats() {
     const today = todayStr();
-    const todayRecs = records.filter(r => r.date === today);
+    const todayRecs = records.filter(r => normalizeDate(r.date) === today);
     document.getElementById('statTotal').textContent = students.length;
     document.getElementById('statHadir').textContent = todayRecs.filter(r => r.status === 'Hadir').length;
     document.getElementById('statIzinSakit').textContent = todayRecs.filter(r => r.status === 'Izin' || r.status === 'Sakit').length;
-    const uniqueRecorded = new Set(todayRecs.map(r => r.studentId)).size;
+    const uniqueRecorded = new Set(todayRecs.map(r => cleanId(r.studentId))).size;
     document.getElementById('statBelum').textContent = Math.max(0, students.length - uniqueRecorded);
   }
 
@@ -547,7 +623,7 @@
     const name = document.getElementById('studentName').value.trim();
     const className = document.getElementById('studentClass').value;
     if (!id || !name) return alert('Isi NIS dan Nama Siswa terlebih dahulu.');
-    if (students.some(s => s.id.toLowerCase() === id.toLowerCase())) return alert('NIS sudah terdaftar.');
+    if (students.some(s => cleanId(s.id).toLowerCase() === id.toLowerCase())) return alert('NIS sudah terdaftar.');
 
     const newStudent = { id, name, className };
     students.push(newStudent);
@@ -560,7 +636,7 @@
 
   async function deleteStudent(id) {
     if (!confirm('Hapus data siswa ini?')) return;
-    students = students.filter(s => s.id !== id);
+    students = students.filter(s => cleanId(s.id) !== cleanId(id));
     saveLocal();
     renderAllUI();
     await pushToSheet({ action: 'deleteStudent', studentId: id });
@@ -602,16 +678,18 @@
 
   async function upsertAttendance(student, status) {
     const today = todayStr();
-    const existing = records.find(r => r.date === today && r.studentId === student.id);
+    const sid = cleanId(student.id);
+    const existing = records.find(r => normalizeDate(r.date) === today && cleanId(r.studentId) === sid);
     const rec = {
       date: today,
       time: nowTimeStr(),
       semester: settings.semester,
       year: settings.year,
-      studentId: student.id,
+      studentId: sid,
       name: student.name,
       className: student.className,
-      status
+      status,
+      ts: Date.now()
     };
 
     if (existing) {
@@ -634,7 +712,7 @@
   function addManualAttendance() {
     const id = document.getElementById('manualStudent').value;
     const status = document.getElementById('manualStatus').value;
-    const student = students.find(s => s.id === id);
+    const student = students.find(s => cleanId(s.id) === cleanId(id));
     if (!student) return alert('Pilih siswa terlebih dahulu.');
     upsertAttendance(student, status);
   }
@@ -646,9 +724,8 @@
 
     let parsed = null;
     try { parsed = JSON.parse(raw); } catch {}
-    const student = parsed && parsed.id
-      ? students.find(s => s.id === parsed.id)
-      : students.find(s => s.id === raw.trim());
+    const targetId = parsed && parsed.id ? cleanId(parsed.id) : cleanId(raw);
+    const student = students.find(s => cleanId(s.id) === targetId);
 
     if (!student) {
       showToast(`QR tidak terdaftar (${raw}).`, 'err');
@@ -686,7 +763,7 @@
 
   function renderTodayLog() {
     const today = todayStr();
-    const list = records.filter(r => r.date === today);
+    const list = records.filter(r => normalizeDate(r.date) === today);
     document.getElementById('todayLogBody').innerHTML = list.length
       ? list.map(r => `
           <tr>
@@ -703,13 +780,13 @@
     const c = document.getElementById('recapClass').value;
     const sem = document.getElementById('recapSemester').value;
     const list = records.filter(r =>
-      (!d || r.date === d) && (c === 'ALL' || r.className === c) && (sem === 'ALL' || r.semester === sem)
+      (!d || normalizeDate(r.date) === d) && (c === 'ALL' || r.className === c) && (sem === 'ALL' || r.semester === sem)
     );
     document.getElementById('recapBody').innerHTML = list.length
       ? list.map(r => `
           <tr>
-            <td>${r.date}</td><td>${r.time}</td><td>${r.semester || '-'}</td><td>${r.year || '-'}</td>
-            <td>${r.studentId}</td><td><strong>${r.name}</strong></td><td>${r.className}</td>
+            <td>${normalizeDate(r.date)}</td><td>${r.time}</td><td>${r.semester || '-'}</td><td>${r.year || '-'}</td>
+            <td>${cleanId(r.studentId)}</td><td><strong>${r.name}</strong></td><td>${r.className}</td>
             <td><span class="badge badge-${r.status}">${r.status}</span></td>
           </tr>
         `).join('')
@@ -721,7 +798,7 @@
     const head = ['Tanggal', 'Jam', 'Semester', 'Tahun Ajaran', 'NIS', 'Nama Siswa', 'Kelas', 'Status'];
     const rows = [head.join(',')];
     records.forEach(r => {
-      rows.push([r.date, r.time, `"${r.semester || ''}"`, `"${r.year || ''}"`, r.studentId, `"${r.name}"`, `"${r.className}"`, r.status].join(','));
+      rows.push([normalizeDate(r.date), r.time, `"${r.semester || ''}"`, `"${r.year || ''}"`, cleanId(r.studentId), `"${r.name}"`, `"${r.className}"`, r.status].join(','));
     });
     const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
@@ -733,6 +810,7 @@
   async function clearAttendance() {
     if (!confirm('Hapus seluruh riwayat absensi?')) return;
     records = [];
+    clearedAt = Date.now();
     saveLocal();
     renderAllUI();
     await pushToSheet({ action: 'clearAttendance' });
@@ -748,7 +826,7 @@
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && gasUrl) {
-      pullFromSheet();
+      pullFromSheet(true);
     }
   });
 
@@ -761,7 +839,7 @@
 
   renderAllUI();
   if (gasUrl) {
-    pullFromSheet();
+    pullFromSheet(true);
     startAutoSync();
   }
 </script>
