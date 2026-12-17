@@ -26,17 +26,75 @@
       --muted: #64748b;
       --border: #e2e8f0;
       --radius: 16px;
-      --shadow: 0 8px 20px -6px rgba(15, 23, 42, 0.05);
+      --shadow: 0 10px 25px -8px rgba(15, 23, 42, 0.07);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     body {
-      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 240px);
+      background: linear-gradient(180deg, #eff6ff 0%, #f8fafc 260px);
       color: var(--text);
       min-height: 100vh;
       padding: 20px;
       line-height: 1.5;
     }
+
+    /* HALAMAN AUTH (TERPISAH SEBELUM MASUK UTAMA) */
+    .auth-shell {
+      min-height: calc(100vh - 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 40px -15px rgba(30, 58, 138, 0.16);
+    }
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding-bottom: 18px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .school-logo {
+      width: 60px; height: 60px; object-fit: contain;
+      background: #fff; border-radius: 12px; padding: 4px;
+      border: 1px solid var(--border);
+    }
+    .auth-brand h1 { font-size: 1.25rem; font-weight: 800; color: var(--primary); }
+    .auth-brand p { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+    .auth-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+    }
+    .auth-switch button {
+      width: 100%;
+      justify-content: center;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+    }
+    .auth-switch button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* TAMPILAN UTAMA ABSENSI */
+    .app-shell { display: none; }
+    .app-shell.active { display: block; }
     .container { max-width: 1220px; margin: 0 auto; }
 
     .hero {
@@ -52,12 +110,7 @@
       align-items: center;
       gap: 14px;
     }
-    .brand-box { display: flex; align-items: center; gap: 14px; }
-    .school-logo {
-      width: 60px; height: 60px; object-fit: contain;
-      background: #fff; border-radius: 12px; padding: 4px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-    }
+    .hero .school-logo { border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
     .hero h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
     .hero p { font-size: 0.84rem; opacity: 0.92; margin-top: 2px; }
 
@@ -134,12 +187,15 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
     .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
-    .field-group label { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+    .field-group label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
 
     input[type="text"], input[type="password"], input[type="date"], select {
-      padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 0.86rem; background: #fff; color: var(--text); outline: none;
+      padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 0.86rem; background: #fff; color: var(--text); outline: none; width: 100%;
+    }
+    .form-row input[type="text"], .form-row input[type="password"], .form-row input[type="date"], .form-row select {
+      width: auto;
     }
     input:focus, select:focus { border-color: var(--primary); }
     .grow { flex: 1; min-width: 170px; }
@@ -148,6 +204,7 @@
       padding: 9px 14px; border: none; border-radius: 10px; cursor: pointer;
       font-weight: 700; font-size: 0.84rem; display: inline-flex; align-items: center; gap: 6px;
     }
+    .btn-block { width: 100%; justify-content: center; padding: 11px 16px; }
     .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
@@ -163,7 +220,7 @@
     #reader { width: 100%; max-width: 420px; }
 
     .toast-status {
-      padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 0.86rem;
+      padding: 11px 14px; border-radius: 12px; font-weight: 700; font-size: 0.84rem;
       margin-top: 10px; display: none;
     }
     .toast-status.ok { display: block; background: var(--success-bg); color: #065f46; border: 1px solid #a7f3d0; }
@@ -207,100 +264,290 @@
   </style>
 </head>
 <body>
-<div class="container">
-  <header class="hero no-print">
-    <div class="brand-box">
+
+<!-- 1. HALAMAN LOGIN & DAFTAR AKUN GURU (TERPISAH SEBELUM MASUK UTAMA) -->
+<div id="authView" class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-brand">
       <img src="logo-sd.jpeg" onerror="this.src='logo sd.jpeg'" alt="Logo SDN Pulokalapa III" class="school-logo" />
       <div>
-        <h1>Absensi QR SDN Pulokalapa III</h1>
+        <h1>SDN Pulokalapa III</h1>
         <p>Dsn Balongsari Desa Pulokalapa, Kec. Lemahabang, Kab. Karawang</p>
       </div>
     </div>
-    <div class="period-bar">
-      <div>
-        <label for="schoolSemester">Semester</label>
-        <select id="schoolSemester" onchange="saveSettings()">
-          <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
-          <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
+
+    <div class="auth-switch">
+      <button id="btnShowLogin" class="active" onclick="switchAuthMode('login')">Login Guru</button>
+      <button id="btnShowRegister" onclick="switchAuthMode('register')">Daftar Akun</button>
+    </div>
+
+    <!-- Form Login -->
+    <div id="loginFormBox">
+      <div class="field-group">
+        <label for="loginUsername">Username</label>
+        <input type="text" id="loginUsername" placeholder="Masukkan username guru" autocomplete="username" />
+      </div>
+      <div class="field-group">
+        <label for="loginPassword">Password</label>
+        <input type="password" id="loginPassword" placeholder="Masukkan password" autocomplete="current-password" />
+      </div>
+      <button class="btn-primary btn-block" onclick="loginTeacher()">Masuk ke Absensi</button>
+      <div id="loginMsg" class="toast-status"></div>
+    </div>
+
+    <!-- Form Daftar Akun Baru -->
+    <div id="registerFormBox" style="display:none;">
+      <div class="field-group">
+        <label for="regName">Nama Lengkap Guru</label>
+        <input type="text" id="regName" placeholder="Cth: Eyoh Rahmawati, S.Pd" />
+      </div>
+      <div class="field-group">
+        <label for="regUsername">Username Baru</label>
+        <input type="text" id="regUsername" placeholder="Cth: eyoh_kls5" autocomplete="username" />
+      </div>
+      <div class="field-group">
+        <label for="regPassword">Password Baru</label>
+        <input type="password" id="regPassword" placeholder="Buat password" autocomplete="new-password" />
+      </div>
+      <div class="field-group">
+        <label for="regRole">Peran Guru</label>
+        <select id="regRole" onchange="toggleRegRoleFields()">
+          <option value="Wali Kelas">Wali Kelas / Guru Kelas</option>
+          <option value="Guru Mapel">Guru Mapel (PAI / PJOK / B. Inggris)</option>
         </select>
       </div>
-      <div>
-        <label for="schoolYear">Tahun Ajaran</label>
-        <select id="schoolYear" onchange="saveSettings()">
-          <option value="2025/2026">2025/2026</option>
-          <option value="2026/2027" selected>2026/2027</option>
-          <option value="2027/2028">2027/2028</option>
+      <div id="regClassBox" class="field-group">
+        <label for="regAssignedClass">Kelas Binaan (Wali Kelas)</label>
+        <select id="regAssignedClass">
+          <option value="Kelas 1">Kelas 1</option>
+          <option value="Kelas 2">Kelas 2</option>
+          <option value="Kelas 3">Kelas 3</option>
+          <option value="Kelas 4">Kelas 4</option>
+          <option value="Kelas 5">Kelas 5</option>
+          <option value="Kelas 6">Kelas 6</option>
         </select>
       </div>
-    </div>
-  </header>
-
-  <div class="sync-strip no-print">
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-      <span id="syncBadge" class="sync-dot">Menghubungkan...</span>
-      <span id="activeTeacherBadge" class="teacher-pill">Belum Login Guru</span>
-      <label style="font-weight:600; color:var(--muted); cursor:pointer;">
-        <input type="checkbox" id="autoSyncToggle" checked onchange="toggleAutoSync()" /> Auto-Sinkron
-      </label>
-    </div>
-    <div class="form-row">
-      <button class="btn-outline btn-sm" onclick="pullFromSheet(true)">Sinkronkan</button>
-      <button id="logoutBtn" class="btn-outline btn-sm" style="display:none;" onclick="logoutTeacher()">Keluar Akun</button>
+      <div id="regSubjectBox" class="field-group" style="display:none;">
+        <label for="regSubject">Mata Pelajaran</label>
+        <select id="regSubject">
+          <option value="PAI">PAI</option>
+          <option value="PJOK">PJOK</option>
+          <option value="B. Inggris">B. Inggris</option>
+        </select>
+      </div>
+      <button class="btn-success btn-block" onclick="registerTeacher()">Daftar & Masuk</button>
+      <div id="regMsg" class="toast-status"></div>
     </div>
   </div>
+</div>
 
-  <div id="holidayBanner" class="holiday-notice no-print"></div>
+<!-- 2. TAMPILAN UTAMA ABSENSI (TAMPIL SETELAH LOGIN / DAFTAR) -->
+<div id="mainAppView" class="app-shell">
+  <div class="container">
+    <header class="hero no-print">
+      <div class="brand-box">
+        <img src="logo-sd.jpeg" onerror="this.src='logo sd.jpeg'" alt="Logo SDN Pulokalapa III" class="school-logo" />
+        <div>
+          <h1>Absensi QR SDN Pulokalapa III</h1>
+          <p>Dsn Balongsari Desa Pulokalapa, Kec. Lemahabang, Kab. Karawang</p>
+        </div>
+      </div>
+      <div class="period-bar">
+        <div>
+          <label for="schoolSemester">Semester</label>
+          <select id="schoolSemester" onchange="saveSettings()">
+            <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
+            <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
+          </select>
+        </div>
+        <div>
+          <label for="schoolYear">Tahun Ajaran</label>
+          <select id="schoolYear" onchange="saveSettings()">
+            <option value="2025/2026">2025/2026</option>
+            <option value="2026/2027" selected>2026/2027</option>
+            <option value="2027/2028">2027/2028</option>
+          </select>
+        </div>
+      </div>
+    </header>
 
-  <div class="tabs no-print">
-    <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan & Log Kehadiran</button>
-    <button class="tab-btn" onclick="switchTab('students', this)">2. Data Siswa & QR</button>
-    <button class="tab-btn" onclick="switchTab('recap', this)">3. Rekap & Hari Libur</button>
-    <button class="tab-btn" onclick="switchTab('account', this)">4. Akun Guru</button>
-  </div>
+    <div class="sync-strip no-print">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span id="syncBadge" class="sync-dot">Menghubungkan...</span>
+        <span id="activeTeacherBadge" class="teacher-pill"></span>
+        <label style="font-weight:600; color:var(--muted); cursor:pointer;">
+          <input type="checkbox" id="autoSyncToggle" checked onchange="toggleAutoSync()" /> Auto-Sinkron
+        </label>
+      </div>
+      <div class="form-row">
+        <button class="btn-outline btn-sm" onclick="pullFromSheet(true)">Sinkronkan</button>
+        <button class="btn-outline btn-sm" onclick="logoutTeacher()">Keluar Akun</button>
+      </div>
+    </div>
 
-  <div class="stats-grid no-print">
-    <div class="stat-card">
-      <div><div class="stat-label">Total Siswa</div><div class="stat-val" id="statTotal">0</div></div>
-      <div>👥</div>
-    </div>
-    <div class="stat-card">
-      <div><div class="stat-label">Hadir</div><div class="stat-val" id="statHadir" style="color:var(--success);">0</div></div>
-      <div>✅</div>
-    </div>
-    <div class="stat-card">
-      <div><div class="stat-label">Izin / Sakit</div><div class="stat-val" id="statIzinSakit" style="color:var(--warning);">0</div></div>
-      <div>📝</div>
-    </div>
-    <div class="stat-card">
-      <div><div class="stat-label">Belum Tercatat</div><div class="stat-val" id="statBelum">0</div></div>
-      <div>⏳</div>
-    </div>
-  </div>
+    <div id="holidayBanner" class="holiday-notice no-print"></div>
 
-  <!-- PANEL 1: SCAN & LOG -->
-  <section id="panel-scan" class="panel active">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-header">
-          <h2>Kamera Pemindai QR</h2>
-          <label style="font-size:0.82rem; font-weight:600; color:var(--muted);">
-            <input type="checkbox" id="soundToggle" checked /> Suara Bip
-          </label>
+    <div class="tabs no-print">
+      <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan & Log Kehadiran</button>
+      <button class="tab-btn" onclick="switchTab('students', this)">2. Data Siswa & QR</button>
+      <button class="tab-btn" onclick="switchTab('recap', this)">3. Rekap & Hari Libur</button>
+      <button class="tab-btn" onclick="switchTab('account', this)">4. Daftar Akun Guru</button>
+    </div>
+
+    <div class="stats-grid no-print">
+      <div class="stat-card">
+        <div><div class="stat-label">Total Siswa</div><div class="stat-val" id="statTotal">0</div></div>
+        <div>👥</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="stat-label">Hadir</div><div class="stat-val" id="statHadir" style="color:var(--success);">0</div></div>
+        <div>✅</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="stat-label">Izin / Sakit</div><div class="stat-val" id="statIzinSakit" style="color:var(--warning);">0</div></div>
+        <div>📝</div>
+      </div>
+      <div class="stat-card">
+        <div><div class="stat-label">Belum Tercatat</div><div class="stat-val" id="statBelum">0</div></div>
+        <div>⏳</div>
+      </div>
+    </div>
+
+    <!-- PANEL 1: SCAN & LOG -->
+    <section id="panel-scan" class="panel active">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Kamera Pemindai QR</h2>
+            <label style="font-size:0.82rem; font-weight:600; color:var(--muted);">
+              <input type="checkbox" id="soundToggle" checked /> Suara Bip
+            </label>
+          </div>
+
+          <div class="form-row no-print" style="margin-bottom:12px;">
+            <div class="field-group grow" style="margin-bottom:0;">
+              <label for="attModeSelect">Mode Absensi (Terpisah)</label>
+              <select id="attModeSelect" onchange="onAttModeChange()">
+                <option value="Harian Kelas">Absensi Wali Kelas (Harian Kelas)</option>
+                <option value="Mapel - PAI">Guru Mapel — PAI</option>
+                <option value="Mapel - PJOK">Guru Mapel — PJOK</option>
+                <option value="Mapel - B. Inggris">Guru Mapel — B. Inggris</option>
+              </select>
+            </div>
+            <div class="field-group" style="margin-bottom:0;">
+              <label for="activeClassFilter">Kelas Aktif</label>
+              <select id="activeClassFilter" onchange="onClassFilterChange()">
+                <option value="ALL">Semua Kelas</option>
+                <option value="Kelas 1">Kelas 1</option>
+                <option value="Kelas 2">Kelas 2</option>
+                <option value="Kelas 3">Kelas 3</option>
+                <option value="Kelas 4">Kelas 4</option>
+                <option value="Kelas 5">Kelas 5</option>
+                <option value="Kelas 6">Kelas 6</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="scanner-wrap">
+            <div id="reader"></div>
+          </div>
+          <div class="form-row">
+            <button class="btn-primary" onclick="startCamera('environment')">Kamera Belakang</button>
+            <button class="btn-soft" onclick="startCamera('user')">Kamera Depan</button>
+            <button class="btn-outline" onclick="stopCamera()">Matikan</button>
+          </div>
+          <div id="scanStatus" class="toast-status"></div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+          <h2 style="margin-bottom:10px; font-size:0.94rem;">Input / Ubah Manual (Hadir / Izin / Sakit / Alfa)</h2>
+          <div class="form-row">
+            <select id="manualStudent" class="grow"></select>
+            <select id="manualStatus">
+              <option value="Hadir">Hadir</option>
+              <option value="Izin">Izin</option>
+              <option value="Sakit">Sakit</option>
+              <option value="Alfa">Alfa</option>
+            </select>
+            <button class="btn-soft" onclick="addManualAttendance()">Catat / Ubah</button>
+          </div>
         </div>
 
-        <div class="form-row no-print" style="margin-bottom:12px;">
-          <div class="field-group grow">
-            <label for="attModeSelect">Mode Absensi (Terpisah)</label>
-            <select id="attModeSelect" onchange="onAttModeChange()">
-              <option value="Harian Kelas">Absensi Wali Kelas (Harian Kelas)</option>
-              <option value="Mapel - PAI">Guru Mapel — PAI</option>
-              <option value="Mapel - PJOK">Guru Mapel — PJOK</option>
-              <option value="Mapel - B. Inggris">Guru Mapel — B. Inggris</option>
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Log Kehadiran</h2>
+              <p style="font-size:0.78rem; color:var(--muted);">Log Hari Ini otomatis ter-reset setiap pergantian hari. Pilih tanggal, bulan, dan tahun untuk riwayat.</p>
+            </div>
+            <button class="btn-outline btn-sm" onclick="resetLogToToday()">Hari Ini</button>
+          </div>
+
+          <div class="form-row no-print" style="margin-bottom:10px;">
+            <select id="logDaySelect" onchange="syncDateFromSelectors()" title="Tanggal"></select>
+            <select id="logMonthSelect" onchange="syncDateFromSelectors()" title="Bulan">
+              <option value="01">Januari</option>
+              <option value="02">Februari</option>
+              <option value="03">Maret</option>
+              <option value="04">April</option>
+              <option value="05">Mei</option>
+              <option value="06">Juni</option>
+              <option value="07">Juli</option>
+              <option value="08">Agustus</option>
+              <option value="09">September</option>
+              <option value="10">Oktober</option>
+              <option value="11">November</option>
+              <option value="12">Desember</option>
+            </select>
+            <select id="logYearSelect" onchange="syncDateFromSelectors()" title="Tahun">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+              <option value="2028">2028</option>
+            </select>
+            <input type="date" id="logDatePicker" onchange="syncSelectorsFromDate()" />
+            <select id="logTypeFilter" onchange="renderTodayLog()">
+              <option value="ALL">Semua Jenis</option>
+              <option value="Harian Kelas">Wali Kelas (Harian)</option>
+              <option value="Mapel - PAI">Mapel PAI</option>
+              <option value="Mapel - PJOK">Mapel PJOK</option>
+              <option value="Mapel - B. Inggris">Mapel B. Inggris</option>
             </select>
           </div>
-          <div class="field-group">
-            <label for="activeClassFilter">Kelas Aktif</label>
-            <select id="activeClassFilter" onchange="onClassFilterChange()">
+
+          <div id="logSelectedInfo" style="font-size:0.84rem; font-weight:700; color:var(--primary); margin-bottom:8px;"></div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Jam</th><th>Kelas</th><th>Nama Siswa</th><th>Jenis / Mapel</th><th>Status</th></tr>
+              </thead>
+              <tbody id="todayLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: SISWA & QR -->
+    <section id="panel-students" class="panel">
+      <div class="card no-print">
+        <h2>Tambah Siswa Baru</h2>
+        <div class="form-row" style="margin-top:10px;">
+          <input type="text" id="studentId" placeholder="NIS / Kode Unik (cth: S001)" />
+          <input type="text" id="studentName" class="grow" placeholder="Nama Lengkap Siswa" />
+          <select id="studentClass">
+            <option value="Kelas 1">Kelas 1</option>
+            <option value="Kelas 2">Kelas 2</option>
+            <option value="Kelas 3">Kelas 3</option>
+            <option value="Kelas 4">Kelas 4</option>
+            <option value="Kelas 5">Kelas 5</option>
+            <option value="Kelas 6">Kelas 6</option>
+          </select>
+          <button class="btn-success" onclick="addStudent()">+ Simpan & Buat QR</button>
+        </div>
+        <div class="form-row" style="margin-top:14px; justify-content:space-between;">
+          <div class="form-row">
+            <span style="font-size:0.84rem; font-weight:700; color:var(--muted);">Filter Kelas:</span>
+            <select id="filterQrClass" onchange="renderStudentsAndQR()">
               <option value="ALL">Semua Kelas</option>
               <option value="Kelas 1">Kelas 1</option>
               <option value="Kelas 2">Kelas 2</option>
@@ -310,244 +557,70 @@
               <option value="Kelas 6">Kelas 6</option>
             </select>
           </div>
-        </div>
-
-        <div class="scanner-wrap">
-          <div id="reader"></div>
-        </div>
-        <div class="form-row">
-          <button class="btn-primary" onclick="startCamera('environment')">Kamera Belakang</button>
-          <button class="btn-soft" onclick="startCamera('user')">Kamera Depan</button>
-          <button class="btn-outline" onclick="stopCamera()">Matikan</button>
-        </div>
-        <div id="scanStatus" class="toast-status"></div>
-
-        <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
-        <h2 style="margin-bottom:10px; font-size:0.94rem;">Input / Ubah Manual (Hadir / Izin / Sakit / Alfa)</h2>
-        <div class="form-row">
-          <select id="manualStudent" class="grow"></select>
-          <select id="manualStatus">
-            <option value="Hadir">Hadir</option>
-            <option value="Izin">Izin</option>
-            <option value="Sakit">Sakit</option>
-            <option value="Alfa">Alfa</option>
-          </select>
-          <button class="btn-soft" onclick="addManualAttendance()">Catat / Ubah</button>
+          <button class="btn-primary" onclick="window.print()">Cetak Kartu QR</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <div>
-            <h2>Log Kehadiran</h2>
-            <p style="font-size:0.78rem; color:var(--muted);">Log Hari Ini otomatis ter-reset setiap pergantian hari. Pilih tanggal, bulan, dan tahun untuk riwayat.</p>
+          <h2>Kartu QR Code Siswa — SDN Pulokalapa III</h2>
+          <span id="printPeriodInfo" style="font-size:0.82rem; font-weight:700; color:var(--muted);"></span>
+        </div>
+        <div id="qrListContainer" class="qr-grid"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: REKAP & HARI LIBUR -->
+    <section id="panel-recap" class="panel">
+      <div class="card no-print">
+        <div class="card-header">
+          <h2>Rentang Hari Libur (Sabtu & Minggu Otomatis Libur)</h2>
+        </div>
+        <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
+          Sabtu dan Minggu otomatis libur. Untuk libur semester panjang atau libur dadakan, tentukan <strong>Mulai Tanggal</strong> dan <strong>Sampai Tanggal</strong> (bisa sama jika hanya 1 hari).
+        </p>
+        <div class="form-row">
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="holidayStartInput">Mulai Tanggal</label>
+            <input type="date" id="holidayStartInput" onchange="syncHolidayEndMin()" />
           </div>
-          <button class="btn-outline btn-sm" onclick="resetLogToToday()">Hari Ini</button>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="holidayEndInput">Sampai Tanggal</label>
+            <input type="date" id="holidayEndInput" />
+          </div>
+          <div class="field-group grow" style="margin-bottom:0;">
+            <label for="holidayNoteInput">Keterangan Libur</label>
+            <input type="text" id="holidayNoteInput" placeholder="Cth: Libur Semester Ganjil / Libur Dadakan" />
+          </div>
+          <div class="field-group" style="align-self:flex-end; margin-bottom:0;">
+            <button class="btn-primary" onclick="addHolidayRange()">+ Simpan Libur</button>
+          </div>
         </div>
 
-        <div class="form-row no-print" style="margin-bottom:10px;">
-          <select id="logDaySelect" onchange="syncDateFromSelectors()" title="Tanggal"></select>
-          <select id="logMonthSelect" onchange="syncDateFromSelectors()" title="Bulan">
-            <option value="01">Januari</option>
-            <option value="02">Februari</option>
-            <option value="03">Maret</option>
-            <option value="04">April</option>
-            <option value="05">Mei</option>
-            <option value="06">Juni</option>
-            <option value="07">Juli</option>
-            <option value="08">Agustus</option>
-            <option value="09">September</option>
-            <option value="10">Oktober</option>
-            <option value="11">November</option>
-            <option value="12">Desember</option>
-          </select>
-          <select id="logYearSelect" onchange="syncDateFromSelectors()" title="Tahun">
-            <option value="2025">2025</option>
-            <option value="2026" selected>2026</option>
-            <option value="2027">2027</option>
-            <option value="2028">2028</option>
-          </select>
-          <input type="date" id="logDatePicker" onchange="syncSelectorsFromDate()" />
-          <select id="logTypeFilter" onchange="renderTodayLog()">
-            <option value="ALL">Semua Jenis</option>
-            <option value="Harian Kelas">Wali Kelas (Harian)</option>
-            <option value="Mapel - PAI">Mapel PAI</option>
-            <option value="Mapel - PJOK">Mapel PJOK</option>
-            <option value="Mapel - B. Inggris">Mapel B. Inggris</option>
-          </select>
-        </div>
-
-        <div id="logSelectedInfo" style="font-size:0.84rem; font-weight:700; color:var(--primary); margin-bottom:8px;"></div>
-
-        <div class="table-wrap">
+        <div class="table-wrap" style="margin-top:14px;">
           <table>
             <thead>
-              <tr><th>Jam</th><th>Kelas</th><th>Nama Siswa</th><th>Jenis / Mapel</th><th>Status</th></tr>
+              <tr><th>Rentang Tanggal</th><th>Jumlah Hari</th><th>Keterangan</th><th>Aksi</th></tr>
             </thead>
-            <tbody id="todayLogBody"></tbody>
+            <tbody id="holidayListBody"></tbody>
           </table>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- PANEL 2: SISWA & QR -->
-  <section id="panel-students" class="panel">
-    <div class="card no-print">
-      <h2>Tambah Siswa Baru</h2>
-      <div class="form-row" style="margin-top:10px;">
-        <input type="text" id="studentId" placeholder="NIS / Kode Unik (cth: S001)" />
-        <input type="text" id="studentName" class="grow" placeholder="Nama Lengkap Siswa" />
-        <select id="studentClass">
-          <option value="Kelas 1">Kelas 1</option>
-          <option value="Kelas 2">Kelas 2</option>
-          <option value="Kelas 3">Kelas 3</option>
-          <option value="Kelas 4">Kelas 4</option>
-          <option value="Kelas 5">Kelas 5</option>
-          <option value="Kelas 6">Kelas 6</option>
-        </select>
-        <button class="btn-success" onclick="addStudent()">+ Simpan & Buat QR</button>
-      </div>
-      <div class="form-row" style="margin-top:14px; justify-content:space-between;">
-        <div class="form-row">
-          <span style="font-size:0.84rem; font-weight:700; color:var(--muted);">Filter Kelas:</span>
-          <select id="filterQrClass" onchange="renderStudentsAndQR()">
-            <option value="ALL">Semua Kelas</option>
-            <option value="Kelas 1">Kelas 1</option>
-            <option value="Kelas 2">Kelas 2</option>
-            <option value="Kelas 3">Kelas 3</option>
-            <option value="Kelas 4">Kelas 4</option>
-            <option value="Kelas 5">Kelas 5</option>
-            <option value="Kelas 6">Kelas 6</option>
-          </select>
-        </div>
-        <button class="btn-primary" onclick="window.print()">Cetak Kartu QR</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2>Kartu QR Code Siswa — SDN Pulokalapa III</h2>
-        <span id="printPeriodInfo" style="font-size:0.82rem; font-weight:700; color:var(--muted);"></span>
-      </div>
-      <div id="qrListContainer" class="qr-grid"></div>
-    </div>
-  </section>
-
-  <!-- PANEL 3: REKAP & HARI LIBUR -->
-  <section id="panel-recap" class="panel">
-    <div class="card no-print">
-      <div class="card-header">
-        <h2>Rentang Hari Libur (Sabtu & Minggu Otomatis Libur)</h2>
-      </div>
-      <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
-        Sabtu dan Minggu otomatis libur. Untuk libur semester panjang atau libur dadakan, tentukan <strong>Mulai Tanggal</strong> dan <strong>Sampai Tanggal</strong> (bisa sama jika hanya 1 hari).
-      </p>
-      <div class="form-row">
-        <div class="field-group">
-          <label for="holidayStartInput">Mulai Tanggal</label>
-          <input type="date" id="holidayStartInput" onchange="syncHolidayEndMin()" />
-        </div>
-        <div class="field-group">
-          <label for="holidayEndInput">Sampai Tanggal</label>
-          <input type="date" id="holidayEndInput" />
-        </div>
-        <div class="field-group grow">
-          <label for="holidayNoteInput">Keterangan Libur</label>
-          <input type="text" id="holidayNoteInput" placeholder="Cth: Libur Semester Ganjil / Libur Dadakan" />
-        </div>
-        <div class="field-group" style="align-self:flex-end;">
-          <button class="btn-primary" onclick="addHolidayRange()">+ Simpan Libur</button>
-        </div>
-      </div>
-
-      <div class="table-wrap" style="margin-top:14px;">
-        <table>
-          <thead>
-            <tr><th>Rentang Tanggal</th><th>Jumlah Hari</th><th>Keterangan</th><th>Aksi</th></tr>
-          </thead>
-          <tbody id="holidayListBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-header">
-        <h2>Rekap Absensi</h2>
-        <div class="form-row no-print">
-          <input type="date" id="recapDate" onchange="renderRecap()" />
-          <select id="recapType" onchange="renderRecap()">
-            <option value="ALL">Semua Jenis Absen</option>
-            <option value="Harian Kelas">Wali Kelas (Harian)</option>
-            <option value="Mapel - PAI">Guru Mapel — PAI</option>
-            <option value="Mapel - PJOK">Guru Mapel — PJOK</option>
-            <option value="Mapel - B. Inggris">Guru Mapel — B. Inggris</option>
-          </select>
-          <select id="recapClass" onchange="renderRecap()">
-            <option value="ALL">Semua Kelas</option>
-            <option value="Kelas 1">Kelas 1</option>
-            <option value="Kelas 2">Kelas 2</option>
-            <option value="Kelas 3">Kelas 3</option>
-            <option value="Kelas 4">Kelas 4</option>
-            <option value="Kelas 5">Kelas 5</option>
-            <option value="Kelas 6">Kelas 6</option>
-          </select>
-          <select id="recapSemester" onchange="renderRecap()">
-            <option value="ALL">Semua Semester</option>
-            <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
-            <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
-          </select>
-          <button class="btn-success" onclick="exportCSV()">Export CSV</button>
-          <button class="btn-danger" onclick="clearAttendance()">Hapus Rekap</button>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Jam</th>
-              <th>Jenis Absen</th><th>Mapel</th><th>Guru</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="recapBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- PANEL 4: AKUN GURU (LOGIN & DAFTAR) -->
-  <section id="panel-account" class="panel">
-    <div class="grid-2">
-      <div class="card">
-        <h2>Login Akun Guru</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 12px;">
-          Masuk menggunakan username dan password guru untuk menyesuaikan peran Wali Kelas atau Guru Mapel.
-        </p>
-        <div class="form-row" style="flex-direction:column; align-items:stretch;">
-          <input type="text" id="loginUsername" placeholder="Username" />
-          <input type="password" id="loginPassword" placeholder="Password" />
-          <button class="btn-primary" onclick="loginTeacher()">Masuk Akun</button>
-        </div>
-        <div id="loginMsg" class="toast-status"></div>
-      </div>
 
       <div class="card">
-        <h2>Daftar Akun Guru Baru</h2>
-        <p style="font-size:0.82rem; color:var(--muted); margin:4px 0 12px;">
-          Pilih peran <strong>Wali Kelas</strong> atau <strong>Guru Mapel</strong> (PAI, PJOK, B. Inggris) agar absensi terpisah.
-        </p>
-        <div class="form-row" style="flex-direction:column; align-items:stretch;">
-          <input type="text" id="regName" placeholder="Nama Lengkap Guru (cth: Eyoh Rahmawati, S.Pd)" />
-          <input type="text" id="regUsername" placeholder="Username unik (cth: eyoh_kls5)" />
-          <input type="password" id="regPassword" placeholder="Password" />
-          <select id="regRole" onchange="toggleRegRoleFields()">
-            <option value="Wali Kelas">Wali Kelas / Guru Kelas</option>
-            <option value="Guru Mapel">Guru Mapel (PAI / PJOK / B. Inggris)</option>
-          </select>
-
-          <div id="regClassBox" class="field-group">
-            <label for="regAssignedClass">Kelas Binaan (Wali Kelas)</label>
-            <select id="regAssignedClass">
+        <div class="card-header">
+          <h2>Rekap Absensi</h2>
+          <div class="form-row no-print">
+            <input type="date" id="recapDate" onchange="renderRecap()" />
+            <select id="recapType" onchange="renderRecap()">
+              <option value="ALL">Semua Jenis Absen</option>
+              <option value="Harian Kelas">Wali Kelas (Harian)</option>
+              <option value="Mapel - PAI">Guru Mapel — PAI</option>
+              <option value="Mapel - PJOK">Guru Mapel — PJOK</option>
+              <option value="Mapel - B. Inggris">Guru Mapel — B. Inggris</option>
+            </select>
+            <select id="recapClass" onchange="renderRecap()">
+              <option value="ALL">Semua Kelas</option>
               <option value="Kelas 1">Kelas 1</option>
               <option value="Kelas 2">Kelas 2</option>
               <option value="Kelas 3">Kelas 3</option>
@@ -555,49 +628,59 @@
               <option value="Kelas 5">Kelas 5</option>
               <option value="Kelas 6">Kelas 6</option>
             </select>
-          </div>
-
-          <div id="regSubjectBox" class="field-group" style="display:none;">
-            <label for="regSubject">Mata Pelajaran</label>
-            <select id="regSubject">
-              <option value="PAI">PAI</option>
-              <option value="PJOK">PJOK</option>
-              <option value="B. Inggris">B. Inggris</option>
+            <select id="recapSemester" onchange="renderRecap()">
+              <option value="ALL">Semua Semester</option>
+              <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
+              <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
             </select>
+            <button class="btn-success" onclick="exportCSV()">Export CSV</button>
+            <button class="btn-danger" onclick="clearAttendance()">Hapus Rekap</button>
           </div>
-
-          <button class="btn-success" onclick="registerTeacher()">+ Daftarkan Akun Guru</button>
         </div>
-        <div id="regMsg" class="toast-status"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Jam</th>
+                <th>Jenis Absen</th><th>Mapel</th><th>Guru</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recapBody"></tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="card">
-      <div class="card-header">
-        <h2>Daftar Akun Guru Terdaftar</h2>
+    <!-- PANEL 4: DAFTAR AKUN GURU TERDAFTAR -->
+    <section id="panel-account" class="panel">
+      <div class="card">
+        <div class="card-header">
+          <h2>Daftar Akun Guru Terdaftar</h2>
+          <button class="btn-outline btn-sm" onclick="logoutTeacher()">Ganti Akun / Login Ulang</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Username</th><th>Nama Guru</th><th>Peran</th><th>Mapel</th><th>Kelas Binaan</th></tr>
+            </thead>
+            <tbody id="teachersTableBody"></tbody>
+          </table>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Username</th><th>Nama Guru</th><th>Peran</th><th>Mapel</th><th>Kelas Binaan</th></tr>
-          </thead>
-          <tbody id="teachersTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+    </section>
+  </div>
 </div>
 
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_pulokalapa_v3_students';
-  const K_RECORDS  = 'qr_pulokalapa_v3_records';
-  const K_HOLIDAYS = 'qr_pulokalapa_v3_holidays';
-  const K_TEACHERS = 'qr_pulokalapa_v3_teachers';
-  const K_SESSION  = 'qr_pulokalapa_v3_session';
-  const K_SETTINGS = 'qr_pulokalapa_v3_settings';
-  const K_CLEARED_AT = 'qr_pulokalapa_v3_cleared_at';
+  const K_STUDENTS = 'qr_pulokalapa_v4_students';
+  const K_RECORDS  = 'qr_pulokalapa_v4_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v4_holidays';
+  const K_TEACHERS = 'qr_pulokalapa_v4_teachers';
+  const K_SESSION  = 'qr_pulokalapa_v4_session';
+  const K_SETTINGS = 'qr_pulokalapa_v4_settings';
+  const K_CLEARED_AT = 'qr_pulokalapa_v4_cleared_at';
 
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN_ID = [
@@ -620,6 +703,31 @@
   let syncTimer = null;
   let isSyncing = false;
   let pendingPushes = new Map();
+
+  function updateAuthVisibility() {
+    const authEl = document.getElementById('authView');
+    const mainEl = document.getElementById('mainAppView');
+    if (currentTeacher) {
+      authEl.style.display = 'none';
+      mainEl.classList.add('active');
+      applyTeacherRoleToMode();
+      renderAllUI();
+      startAutoSync();
+    } else {
+      stopCamera();
+      stopAutoSync();
+      mainEl.classList.remove('active');
+      authEl.style.display = 'flex';
+    }
+  }
+
+  function switchAuthMode(mode) {
+    const isLogin = mode === 'login';
+    document.getElementById('btnShowLogin').classList.toggle('active', isLogin);
+    document.getElementById('btnShowRegister').classList.toggle('active', !isLogin);
+    document.getElementById('loginFormBox').style.display = isLogin ? 'block' : 'none';
+    document.getElementById('registerFormBox').style.display = isLogin ? 'none' : 'block';
+  }
 
   function normalizeDate(val) {
     if (!val) return '';
@@ -700,24 +808,20 @@
     localStorage.setItem(K_CLEARED_AT, String(clearedAt));
     if (currentTeacher) localStorage.setItem(K_SESSION, JSON.stringify(currentTeacher));
     else localStorage.removeItem(K_SESSION);
-    updateStats();
-    updateHolidayBanner();
-    updateTeacherHeader();
+    if (currentTeacher) {
+      updateStats();
+      updateHolidayBanner();
+      updateTeacherHeader();
+    }
   }
 
   function updateTeacherHeader() {
     const badge = document.getElementById('activeTeacherBadge');
-    const logoutBtn = document.getElementById('logoutBtn');
-    if (currentTeacher) {
-      const extra = currentTeacher.role === 'Wali Kelas'
-        ? `${currentTeacher.role} (${currentTeacher.assignedClass || 'Kelas'})`
-        : `${currentTeacher.role} (${currentTeacher.subject})`;
-      badge.textContent = `👤 ${currentTeacher.name} • ${extra}`;
-      logoutBtn.style.display = 'inline-flex';
-    } else {
-      badge.textContent = 'Belum Login Guru';
-      logoutBtn.style.display = 'none';
-    }
+    if (!currentTeacher) return;
+    const extra = currentTeacher.role === 'Wali Kelas'
+      ? `${currentTeacher.role} (${currentTeacher.assignedClass || 'Kelas'})`
+      : `${currentTeacher.role} (${currentTeacher.subject})`;
+    badge.textContent = `👤 ${currentTeacher.name} • ${extra}`;
   }
 
   function applyTeacherRoleToMode() {
@@ -727,9 +831,7 @@
 
     if (currentTeacher.role === 'Wali Kelas') {
       modeSel.value = 'Harian Kelas';
-      if (currentTeacher.assignedClass) {
-        clsSel.value = currentTeacher.assignedClass;
-      }
+      if (currentTeacher.assignedClass) clsSel.value = currentTeacher.assignedClass;
     } else {
       const targetMode = `Mapel - ${currentTeacher.subject}`;
       if (Array.from(modeSel.options).some(o => o.value === targetMode)) {
@@ -739,13 +841,8 @@
     refreshManualSelect();
   }
 
-  function onAttModeChange() {
-    refreshManualSelect();
-  }
-
-  function onClassFilterChange() {
-    refreshManualSelect();
-  }
+  function onAttModeChange() { refreshManualSelect(); }
+  function onClassFilterChange() { refreshManualSelect(); }
 
   function getActiveAttendanceMeta() {
     const mode = document.getElementById('attModeSelect').value;
@@ -757,8 +854,8 @@
 
   function toggleRegRoleFields() {
     const role = document.getElementById('regRole').value;
-    document.getElementById('regClassBox').style.display = role === 'Wali Kelas' ? 'flex' : 'none';
-    document.getElementById('regSubjectBox').style.display = role === 'Guru Mapel' ? 'flex' : 'none';
+    document.getElementById('regClassBox').style.display = role === 'Wali Kelas' ? 'block' : 'none';
+    document.getElementById('regSubjectBox').style.display = role === 'Guru Mapel' ? 'block' : 'none';
   }
 
   function showBoxMsg(id, msg, type = 'ok') {
@@ -779,25 +876,24 @@
       return showBoxMsg('regMsg', 'Lengkapi Nama Guru, Username, dan Password.', 'err');
     }
     if (teachers.some(t => t.username.toLowerCase() === username)) {
-      return showBoxMsg('regMsg', 'Username sudah digunakan.', 'err');
+      return showBoxMsg('regMsg', 'Username sudah terdaftar.', 'err');
     }
 
     const newTeacher = { username, name, role, subject, assignedClass };
     teachers.push(newTeacher);
     currentTeacher = newTeacher;
     saveLocal();
-    applyTeacherRoleToMode();
-    renderTeachersTable();
 
     document.getElementById('regName').value = '';
     document.getElementById('regUsername').value = '';
     document.getElementById('regPassword').value = '';
-    showBoxMsg('regMsg', `Akun ${name} (${role}) berhasil didaftarkan & masuk.`, 'ok');
+    showBoxMsg('regMsg', '', 'ok');
 
     await pushToSheet({
       action: 'registerTeacher',
       teacher: { username, password, name, role, subject, assignedClass }
     });
+    updateAuthVisibility();
   }
 
   async function loginTeacher() {
@@ -817,9 +913,8 @@
       if (data.ok && data.teacher) {
         currentTeacher = data.teacher;
         saveLocal();
-        applyTeacherRoleToMode();
         document.getElementById('loginPassword').value = '';
-        showBoxMsg('loginMsg', `Selamat datang, ${currentTeacher.name}!`, 'ok');
+        updateAuthVisibility();
         return;
       }
       showBoxMsg('loginMsg', data.error || 'Username atau password salah.', 'err');
@@ -828,8 +923,7 @@
       if (localMatch) {
         currentTeacher = localMatch;
         saveLocal();
-        applyTeacherRoleToMode();
-        showBoxMsg('loginMsg', `Masuk sebagai ${localMatch.name}.`, 'ok');
+        updateAuthVisibility();
       } else {
         showBoxMsg('loginMsg', 'Gagal login. Cek koneksi internet.', 'err');
       }
@@ -839,7 +933,9 @@
   function logoutTeacher() {
     currentTeacher = null;
     saveLocal();
-    updateTeacherHeader();
+    document.getElementById('loginPassword').value = '';
+    switchAuthMode('login');
+    updateAuthVisibility();
   }
 
   function renderTeachersTable() {
@@ -992,11 +1088,12 @@
         saveLocal();
 
         if (
-          forceRender ||
-          JSON.stringify(students) !== prevS ||
-          JSON.stringify(records) !== prevR ||
-          JSON.stringify(holidays) !== prevH ||
-          JSON.stringify(teachers) !== prevT
+          currentTeacher &&
+          (forceRender ||
+            JSON.stringify(students) !== prevS ||
+            JSON.stringify(records) !== prevR ||
+            JSON.stringify(holidays) !== prevH ||
+            JSON.stringify(teachers) !== prevT)
         ) {
           renderAllUI();
         }
@@ -1025,7 +1122,9 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      setTimeout(() => { pullFromSheet(true); }, 1800);
+      if (currentTeacher) {
+        setTimeout(() => { pullFromSheet(true); }, 1800);
+      }
     } catch {
       setSyncBadge('Gagal Kirim', false);
     }
@@ -1033,9 +1132,9 @@
 
   function startAutoSync() {
     stopAutoSync();
-    if (!document.getElementById('autoSyncToggle').checked) return;
+    if (!currentTeacher || !document.getElementById('autoSyncToggle').checked) return;
     syncTimer = setInterval(() => {
-      if (document.visibilityState === 'visible') pullFromSheet(false);
+      if (document.visibilityState === 'visible' && currentTeacher) pullFromSheet(false);
     }, 4000);
   }
 
@@ -1490,6 +1589,7 @@
   }
 
   function renderAllUI() {
+    if (!currentTeacher) return;
     updateStats();
     renderTodayLog();
     renderStudentsAndQR();
@@ -1521,10 +1621,8 @@
   document.getElementById('printPeriodInfo').textContent = `${settings.semester} • TA ${settings.year}`;
 
   setLogDateUI(todayStr());
-  applyTeacherRoleToMode();
-  renderAllUI();
   pullFromSheet(true);
-  startAutoSync();
+  updateAuthVisibility();
 </script>
 </body>
 </html>
