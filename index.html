@@ -188,7 +188,7 @@
   <header class="hero no-print">
     <div>
       <h1>Absensi QR Code + Google Sheets</h1>
-      <p>Otomatis tersimpan ke Google Sheets & siap scan lewat HP</p>
+      <p>Sinkron otomatis antara HP & laptop lewat Google Sheets</p>
     </div>
     <div class="period-bar">
       <div>
@@ -212,6 +212,9 @@
   <div class="sync-banner no-print">
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <span id="syncBadge" class="sync-pill">Belum Terhubung Sheet</span>
+      <label style="font-size:0.8rem; font-weight:600; color:var(--muted); cursor:pointer;">
+        <input type="checkbox" id="autoSyncToggle" checked onchange="toggleAutoSync()" /> Auto-Sinkron tiap 5 detik
+      </label>
     </div>
     <div class="form-row grow" style="justify-content:flex-end;">
       <input type="url" id="gasUrlInput" class="grow" placeholder="Tempel Web App URL Google Apps Script (.../exec)" />
@@ -376,10 +379,10 @@
 </div>
 
 <script>
-  const K_STUDENTS = 'qr_absen_v3_students';
-  const K_RECORDS  = 'qr_absen_v3_records';
-  const K_SETTINGS = 'qr_absen_v3_settings';
-  const K_GAS_URL  = 'qr_absen_v3_gas_url';
+  const K_STUDENTS = 'qr_absen_v4_students';
+  const K_RECORDS  = 'qr_absen_v4_records';
+  const K_SETTINGS = 'qr_absen_v4_settings';
+  const K_GAS_URL  = 'qr_absen_v4_gas_url';
 
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
@@ -389,6 +392,8 @@
   let html5QrCode = null;
   let lastCode = '';
   let lastTime = 0;
+  let syncTimer = null;
+  let isSyncing = false;
 
   function todayStr() {
     const d = new Date();
@@ -427,25 +432,36 @@
       return;
     }
     await pullFromSheet();
+    startAutoSync();
   }
 
   async function pullFromSheet() {
-    if (!gasUrl) return;
-    setSyncBadge('Menyinkronkan...', false);
+    if (!gasUrl || isSyncing) return;
+    isSyncing = true;
     try {
-      const res = await fetch(gasUrl);
+      const res = await fetch(`${gasUrl}?t=${Date.now()}`);
       const data = await res.json();
       if (data.ok) {
-        students = data.students || [];
-        records = data.records || [];
+        const nextStudents = data.students || [];
+        const nextRecords = data.records || [];
+        const changed =
+          JSON.stringify(nextStudents) !== JSON.stringify(students) ||
+          JSON.stringify(nextRecords) !== JSON.stringify(records);
+
+        students = nextStudents;
+        records = nextRecords;
         saveLocal();
-        renderAllUI();
-        setSyncBadge('Terhubung ke Google Sheets ✓', true);
+        if (changed) {
+          renderAllUI();
+        }
+        setSyncBadge('Sinkron dengan Google Sheets ✓', true);
       } else {
         setSyncBadge('Gagal Sinkron', false);
       }
     } catch {
-      setSyncBadge('Cek URL Apps Script / Akses', false);
+      setSyncBadge('Cek Koneksi / URL Sheet', false);
+    } finally {
+      isSyncing = false;
     }
   }
 
@@ -458,9 +474,34 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      setSyncBadge('Tersimpan ke Sheet ✓', true);
+      setTimeout(() => { pullFromSheet(); }, 1200);
     } catch {
-      setSyncBadge('Antre Lokal (Gagal Kirim)', false);
+      setSyncBadge('Gagal Kirim ke Sheet', false);
+    }
+  }
+
+  function startAutoSync() {
+    stopAutoSync();
+    if (!gasUrl || !document.getElementById('autoSyncToggle').checked) return;
+    syncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        pullFromSheet();
+      }
+    }, 5000);
+  }
+
+  function stopAutoSync() {
+    if (syncTimer) {
+      clearInterval(syncTimer);
+      syncTimer = null;
+    }
+  }
+
+  function toggleAutoSync() {
+    if (document.getElementById('autoSyncToggle').checked) {
+      startAutoSync();
+    } else {
+      stopAutoSync();
     }
   }
 
@@ -705,6 +746,12 @@
     refreshManualSelect();
   }
 
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && gasUrl) {
+      pullFromSheet();
+    }
+  });
+
   document.getElementById('todayBadge').textContent = todayStr();
   document.getElementById('recapDate').value = todayStr();
   document.getElementById('schoolSemester').value = settings.semester || 'Semester 1 (Ganjil)';
@@ -713,7 +760,10 @@
   document.getElementById('gasUrlInput').value = gasUrl;
 
   renderAllUI();
-  if (gasUrl) pullFromSheet();
+  if (gasUrl) {
+    pullFromSheet();
+    startAutoSync();
+  }
 </script>
 </body>
 </html>
