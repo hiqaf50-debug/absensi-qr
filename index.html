@@ -125,6 +125,7 @@
       color: #cbd5e1;
     }
     .auth-shell.dark-auth input[type="text"],
+    .auth-shell.dark-auth input[type="number"],
     .auth-shell.dark-auth input[type="password"],
     .auth-shell.dark-auth select {
       background: #0f172a;
@@ -155,6 +156,7 @@
       align-items: center;
       gap: 14px;
     }
+    .brand-box { display: flex; align-items: center; gap: 14px; }
     .hero .school-logo { border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
     .hero h1 { font-size: 1.45rem; font-weight: 800; letter-spacing: -0.02em; }
     .hero p { font-size: 0.84rem; opacity: 0.92; margin-top: 2px; }
@@ -235,11 +237,19 @@
     .field-group { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
     .field-group label { font-size: 0.76rem; font-weight: 700; color: var(--muted); }
 
-    input[type="text"], input[type="password"], input[type="date"], select {
+    .student-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      align-items: end;
+    }
+
+    input[type="text"], input[type="number"], input[type="password"], input[type="date"], select {
       padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
       font-size: 0.86rem; background: #fff; color: var(--text); outline: none; width: 100%;
     }
-    .form-row input[type="text"], .form-row input[type="password"], .form-row input[type="date"], .form-row select {
+    .form-row input[type="text"], .form-row input[type="number"], .form-row input[type="password"], .form-row input[type="date"], .form-row select {
       width: auto;
     }
     input:focus, select:focus { border-color: var(--primary); }
@@ -583,20 +593,47 @@
     <section id="panel-students" class="panel">
       <div class="card no-print">
         <h2>Tambah Siswa Baru</h2>
-        <div class="form-row" style="margin-top:10px;">
-          <input type="text" id="studentId" placeholder="NIS / Kode Unik (cth: S001)" />
-          <input type="text" id="studentName" class="grow" placeholder="Nama Lengkap Siswa" />
-          <input type="text" id="studentNickname" placeholder="Nama Panggilan (cth: Adit)" />
-          <select id="studentClass">
-            <option value="Kelas 1">Kelas 1</option>
-            <option value="Kelas 2">Kelas 2</option>
-            <option value="Kelas 3">Kelas 3</option>
-            <option value="Kelas 4">Kelas 4</option>
-            <option value="Kelas 5">Kelas 5</option>
-            <option value="Kelas 6">Kelas 6</option>
-          </select>
+        <div class="student-form-grid">
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="studentUrut">No. Urut</label>
+            <input type="number" id="studentUrut" min="1" placeholder="Cth: 1" />
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="studentId">NISN / NIS</label>
+            <input type="text" id="studentId" placeholder="Cth: 3199984835 / 252601001" />
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="studentName">Nama Lengkap</label>
+            <input type="text" id="studentName" placeholder="Nama Lengkap Siswa" />
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="studentNickname">Nama Panggilan (Hanya Suara)</label>
+            <input type="text" id="studentNickname" placeholder="Cth: Adit (tidak ke Excel)" />
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="studentGender">L / P</label>
+            <select id="studentGender">
+              <option value="L">L</option>
+              <option value="P">P</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="studentClass">Kelas</label>
+            <select id="studentClass">
+              <option value="Kelas 1">Kelas 1</option>
+              <option value="Kelas 2">Kelas 2</option>
+              <option value="Kelas 3">Kelas 3</option>
+              <option value="Kelas 4">Kelas 4</option>
+              <option value="Kelas 5">Kelas 5</option>
+              <option value="Kelas 6">Kelas 6</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" style="margin-top:12px;">
           <button class="btn-success" onclick="addStudent()">+ Simpan &amp; Buat QR</button>
         </div>
+
         <div class="form-row" style="margin-top:14px; justify-content:space-between;">
           <div class="form-row">
             <span style="font-size:0.84rem; font-weight:700; color:var(--muted);">Filter Kelas:</span>
@@ -695,7 +732,7 @@
             <thead>
               <tr>
                 <th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Jam</th>
-                <th>Jenis Absen</th><th>Mapel</th><th>Guru</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th>
+                <th>Jenis Absen</th><th>Mapel</th><th>Guru</th><th>NISN / NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th>
               </tr>
             </thead>
             <tbody id="recapBody"></tbody>
@@ -727,14 +764,14 @@
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_pulokalapa_v9_students';
-  const K_RECORDS  = 'qr_pulokalapa_v9_records';
-  const K_HOLIDAYS = 'qr_pulokalapa_v9_holidays';
-  const K_TEACHERS = 'qr_pulokalapa_v9_teachers';
-  const K_SESSION  = 'qr_pulokalapa_v9_session';
-  const K_SETTINGS = 'qr_pulokalapa_v9_settings';
-  const K_CLEARED_AT = 'qr_pulokalapa_v9_cleared_at';
-  const K_AUTH_THEME = 'qr_pulokalapa_v9_auth_theme';
+  const K_STUDENTS = 'qr_pulokalapa_v10_students';
+  const K_RECORDS  = 'qr_pulokalapa_v10_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v10_holidays';
+  const K_TEACHERS = 'qr_pulokalapa_v10_teachers';
+  const K_SESSION  = 'qr_pulokalapa_v10_session';
+  const K_SETTINGS = 'qr_pulokalapa_v10_settings';
+  const K_CLEARED_AT = 'qr_pulokalapa_v10_cleared_at';
+  const K_AUTH_THEME = 'qr_pulokalapa_v10_auth_theme';
 
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN_ID = [
@@ -749,119 +786,6 @@
     'Kelas 4': { sheet: '4. Kelas 4', wali: 'IIN SURYANI' },
     'Kelas 5': { sheet: '5. Kelas 5', wali: 'Tata' },
     'Kelas 6': { sheet: '6. Kelas 6', wali: 'RIA TRINOPIANI SUPDIAH' }
-  };
-
-  const DEFAULT_CLASS_ROSTER = {
-    'Kelas 1': [
-      { id: '3199984835', name: 'AMANDA RAFANIA', lp: 'P' },
-      { id: '3183084814', name: 'AZKIA SALSABILA', lp: 'P' },
-      { id: '3190962263', name: 'BUNGA LESTARI MANDALIKA', lp: 'P' },
-      { id: '3199986142', name: 'DEDEN HERMANTO', lp: 'L' },
-      { id: '3201622624', name: 'FAEYZA ALFATIH', lp: 'L' },
-      { id: '3191703975', name: 'FAIS QENZI HAMIDAR', lp: 'L' },
-      { id: '3205380092', name: 'HAIKAL HAFIZ RAMADHAN', lp: 'L' },
-      { id: '3197734039', name: 'IHSAN IDRIS FAIRUS', lp: 'L' },
-      { id: '3193643798', name: 'NABILA SOLIHAT', lp: 'P' },
-      { id: '3190893113', name: 'NISYA SHENICA YULIANTI', lp: 'P' },
-      { id: '3198713357', name: 'NOPIKA DWI ARIANTI', lp: 'P' },
-      { id: '3199822687', name: 'PRAMESWARI FREYA INARA', lp: 'P' },
-      { id: '3192386168', name: 'RAHEL HERMAWAN', lp: 'L' },
-      { id: '3193517520', name: 'RUHYAT ARRASYID', lp: 'L' },
-      { id: '3190071718', name: 'SYAHRIAN ELZAN ALFARIZKY', lp: 'L' },
-      { id: '3197582673', name: 'WAWAN GUNAWAN', lp: 'L' },
-      { id: '3190570790', name: 'ZEIN IBRAHIM', lp: 'L' }
-    ],
-    'Kelas 2': [
-      { id: '252601001', name: 'ARIP ANAN MAULANA', lp: 'L' },
-      { id: '3185504932', name: 'Assyifa Bilqis Bastiar', lp: 'P' },
-      { id: '252601002', name: 'CANTIKA FEBRIANI', lp: 'P' },
-      { id: '252601003', name: 'ENJAY JAENUDIN', lp: 'L' },
-      { id: '252601004', name: 'FAJAR MAULANA FIKRI', lp: 'L' },
-      { id: '252601005', name: 'FATHUR AKBAR RAFADHAN', lp: 'L' },
-      { id: '252601006', name: 'MULYANI', lp: 'P' },
-      { id: '252601007', name: 'Nasha Indah Salsabila', lp: 'P' },
-      { id: '252601008', name: 'SHANUM SYAFA CEISYA', lp: 'P' },
-      { id: '252601009', name: 'SHIFA NUR AKIFAH', lp: 'P' },
-      { id: '252601010', name: 'WULANSARI', lp: 'P' },
-      { id: '252601011', name: 'ZALENDRA MALIQ ALMAGHRIBI', lp: 'L' }
-    ],
-    'Kelas 3': [
-      { id: '242501001', name: 'ABDUL HASAN KHOIRI AHLAQI', lp: 'L' },
-      { id: '242501002', name: 'ABDUL HUSENKHOIRI AHLAQI', lp: 'L' },
-      { id: '242501003', name: 'ADE SAPUTRA', lp: 'L' },
-      { id: '242501004', name: 'ARSYILA KHUMAIRA ALFATHUNNISA', lp: 'P' },
-      { id: '242501005', name: 'AZRIEL RAFIK SAPUTRA', lp: 'L' },
-      { id: '242501006', name: 'AZZAM AL KHALIFI', lp: 'L' },
-      { id: '242501007', name: 'CEP CAHYA RAMADHAN', lp: 'L' },
-      { id: '242501008', name: 'DIMAS TRI ANGGARA', lp: 'L' },
-      { id: '242501009', name: 'JEFRI AL BUKHORI', lp: 'L' },
-      { id: '242501010', name: 'MUHAMMAD ABIDZAR', lp: 'L' },
-      { id: '242501011', name: 'MUHAMMAD FAIRUZ NHAZIB', lp: 'L' },
-      { id: '242501012', name: 'MUHAMMAD GILANG PERMANA', lp: 'L' },
-      { id: '242501013', name: 'RANGGA DIPAYANA PERMANA', lp: 'L' },
-      { id: '242501014', name: 'SEKAR WANGI AZRIAN', lp: 'P' },
-      { id: '242501015', name: 'TASYA NURPADILLAH', lp: 'P' },
-      { id: '242501016', name: 'WILLY HAIRUL ANWAR', lp: 'L' }
-    ],
-    'Kelas 4': [
-      { id: '232401002', name: 'ADIRA KHAYANA ALDARI', lp: 'L' },
-      { id: '232401003', name: 'AZIZAH ZHAFIRA', lp: 'P' },
-      { id: '232401004', name: 'DAFALINO ADI JAYA', lp: 'L' },
-      { id: '232401005', name: 'DICKY ASFARUDIN', lp: 'L' },
-      { id: '232401007', name: 'HAYATUL AZZAHRA ALFAHIRA', lp: 'P' },
-      { id: '232401008', name: 'ISNA DAMAR JATI', lp: 'P' },
-      { id: '232401009', name: 'JIHAN AULIA FEBRIYANI', lp: 'P' },
-      { id: '232401010', name: 'JUNIAR ALFA ROMEO', lp: 'L' },
-      { id: '232401011', name: 'MIDO HOSAN ALKATIRI', lp: 'L' },
-      { id: '232401012', name: 'MUHAMMAD ERLANGGA AZRIAN', lp: 'L' },
-      { id: '232401014', name: 'MUHAMMAD HAFIZ ALAMSYAH', lp: 'L' },
-      { id: '242502017', name: 'NAJWA NURARAFAH', lp: 'P' },
-      { id: '232401015', name: 'NIAS SALSABILA', lp: 'P' },
-      { id: '3161519151', name: 'NURI AINUN NISSA', lp: 'P' },
-      { id: '232401016', name: 'OVI TRI UTARI', lp: 'P' },
-      { id: '232401017', name: 'PATWA', lp: 'L' },
-      { id: '232401018', name: 'REVALINA AGUSTIN', lp: 'P' },
-      { id: '232401019', name: 'ROSALINA APRILIYANTI', lp: 'P' },
-      { id: '232401020', name: 'YANTI FEBRYANA GILSHA', lp: 'P' }
-    ],
-    'Kelas 5': [
-      { id: '222301001', name: 'ADAM', lp: 'L' },
-      { id: '222301002', name: "ADYA MUKTI RIFA'I", lp: 'L' },
-      { id: '222301003', name: 'AHMAD MAULANA', lp: 'L' },
-      { id: '222301004', name: 'ARMAN PUTRA LINTANG', lp: 'L' },
-      { id: '222301005', name: 'BILAL ASH-SHIDDIQ DELIAN PUTRA', lp: 'L' },
-      { id: '222301007', name: 'FIRMAN ADRIANSAH', lp: 'L' },
-      { id: '222301008', name: 'MUHAMAD ALFA RIZKI', lp: 'L' },
-      { id: '222301009', name: 'MUHAMAD ARYAN KOSWARA', lp: 'L' },
-      { id: '222301010', name: 'QUEENSYA LACRISHIA SHAALIHA', lp: 'P' },
-      { id: '222301011', name: 'RAKA', lp: 'L' },
-      { id: '222301012', name: 'SALMAH HUSADAH', lp: 'P' },
-      { id: '222301013', name: 'SANTI FITRIYANI', lp: 'P' },
-      { id: '222301014', name: 'SILVIA LUTFIYATI DEWI', lp: 'P' },
-      { id: '222301015', name: 'ZAHRA AFRILIA', lp: 'P' }
-    ],
-    'Kelas 6': [
-      { id: '212201001', name: 'ABIDZAR KHAIRUL AZZAM', lp: 'L' },
-      { id: '212201002', name: 'AHMAD ALFATIR', lp: 'L' },
-      { id: '212201003', name: 'ALYSSA NAZILA SYAHROJI', lp: 'P' },
-      { id: '212201004', name: 'ANISA SYAWALANI', lp: 'P' },
-      { id: '212201005', name: 'AUDINA', lp: 'P' },
-      { id: '212201006', name: 'BILQIS ADIBAH SAEPUDIN', lp: 'P' },
-      { id: '212201007', name: 'DAFA PAHLEFI', lp: 'L' },
-      { id: '212201008', name: 'DEWI MULYATI', lp: 'P' },
-      { id: '212201009', name: 'FAUZAN HAFITA AL-FARIZI', lp: 'L' },
-      { id: '212201010', name: 'FITRI FADILA AZZAHRA', lp: 'P' },
-      { id: '212201011', name: 'IBASTIAR YUSUF', lp: 'L' },
-      { id: '212201012', name: 'INDAH NAILA ARUM', lp: 'P' },
-      { id: '212201013', name: 'INNAYAH MAULIDA ARFAH', lp: 'P' },
-      { id: '222302016', name: 'KEYLA FARIDA MARWA', lp: 'P' },
-      { id: '212201014', name: 'MUHAMMAD ALIANDO ALKHWARIZMY', lp: 'L' },
-      { id: '212201015', name: 'MUHAMMAD KHOIRUL ILHAM', lp: 'L' },
-      { id: '212201016', name: 'NABILA ANASTASYA PUTRI', lp: 'P' },
-      { id: '212201018', name: 'NAYLA AYUNDA FITRI', lp: 'P' },
-      { id: '212201017', name: 'NAZWA AURA RAMADHANI', lp: 'P' },
-      { id: '212201021', name: 'RIDO APRILLIO', lp: 'L' }
-    ]
   };
 
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
@@ -1172,15 +1096,23 @@
     b.className = connected ? 'sync-dot connected' : 'sync-dot';
   }
 
+  function normalizeGender(val) {
+    const g = String(val || '').trim().toUpperCase();
+    if (g === 'L' || g === 'P') return g;
+    return '';
+  }
+
   function mergeStudents(remoteList, localList) {
     const map = new Map();
     (remoteList || []).forEach(s => {
       const id = cleanId(s.id);
       if (id) {
         map.set(id, {
+          urut: Number(s.urut) || 0,
           id,
           name: String(s.name || '').trim(),
           nickname: String(s.nickname || '').trim(),
+          lp: normalizeGender(s.lp || s.gender),
           className: String(s.className || '').trim()
         });
       }
@@ -1191,13 +1123,17 @@
         const existing = map.get(id);
         if (!existing) {
           map.set(id, {
+            urut: Number(s.urut) || 0,
             id,
             name: String(s.name || '').trim(),
             nickname: String(s.nickname || '').trim(),
+            lp: normalizeGender(s.lp || s.gender),
             className: String(s.className || '').trim()
           });
-        } else if (String(s.nickname || '').trim()) {
-          existing.nickname = String(s.nickname).trim();
+        } else {
+          if (Number(s.urut)) existing.urut = Number(s.urut);
+          if (String(s.nickname || '').trim()) existing.nickname = String(s.nickname).trim();
+          if (normalizeGender(s.lp || s.gender)) existing.lp = normalizeGender(s.lp || s.gender);
         }
       }
     });
@@ -1516,20 +1452,34 @@
     }
   }
 
+  function suggestNextUrut(className) {
+    const inClass = students.filter(s => s.className === className);
+    const maxUrut = inClass.reduce((mx, s) => Math.max(mx, Number(s.urut) || 0), 0);
+    return maxUrut + 1;
+  }
+
   async function addStudent() {
+    const urutRaw = parseInt(document.getElementById('studentUrut').value, 10);
     const id = document.getElementById('studentId').value.trim();
     const name = document.getElementById('studentName').value.trim();
     const nicknameInput = document.getElementById('studentNickname').value.trim();
-    const nickname = nicknameInput || (name.split(/\s+/)[0] || '');
+    const lp = normalizeGender(document.getElementById('studentGender').value) || 'L';
     const className = document.getElementById('studentClass').value;
-    if (!id || !name) return alert('Isi NIS dan Nama Siswa terlebih dahulu.');
-    if (students.some(s => cleanId(s.id).toLowerCase() === id.toLowerCase())) return alert('NIS sudah terdaftar.');
 
-    const newStudent = { id, name, nickname, className };
+    if (!id || !name) return alert('Isi NISN / NIS dan Nama Lengkap siswa terlebih dahulu.');
+    if (students.some(s => cleanId(s.id).toLowerCase() === id.toLowerCase())) return alert('NISN / NIS sudah terdaftar.');
+
+    const urut = (!isNaN(urutRaw) && urutRaw > 0) ? urutRaw : suggestNextUrut(className);
+    const nickname = nicknameInput || (name.split(/\s+/)[0] || '');
+
+    const newStudent = { urut, id, name, nickname, lp, className };
     students.push(newStudent);
+
     document.getElementById('studentId').value = '';
     document.getElementById('studentName').value = '';
     document.getElementById('studentNickname').value = '';
+    document.getElementById('studentUrut').value = String(suggestNextUrut(className));
+
     saveLocal();
     renderAllUI();
     await pushToSheet({ action: 'addStudent', student: newStudent });
@@ -1568,9 +1518,9 @@
       card.innerHTML = `
         <img src="logo-sd.jpeg" onerror="this.src='logo sd.jpeg'" alt="Logo" class="qr-logo" />
         <div class="qr-school">SDN PULOKALAPA III</div>
-        <span class="qr-chip">${s.className}</span>
+        <span class="qr-chip">${s.className}${s.urut ? ` • No. ${s.urut}` : ''}</span>
         <div class="qr-name">${s.name}</div>
-        <div class="qr-meta">Panggilan: ${nick} • NIS: ${s.id}</div>
+        <div class="qr-meta">${s.lp ? `(${s.lp}) • ` : ''}Suara: ${nick} • NIS: ${s.id}</div>
         <div class="qr-box" id="qr-box-${i}"></div>
         <button class="btn-outline btn-sm no-print" onclick="deleteStudent('${s.id.replace(/'/g, "\\'")}')">Hapus</button>
       `;
@@ -1854,38 +1804,19 @@
     return String(status || '').trim().toUpperCase().slice(0, 1);
   }
 
+  // Roster ekspor murni berasal dari data siswa yang diinput di web absensi (tanpa data bawaan)
   function buildClassRosterForExport(className) {
-    const base = (DEFAULT_CLASS_ROSTER[className] || []).map(item => ({
-      id: cleanId(item.id),
-      name: item.name,
-      lp: item.lp || ''
-    }));
-    const seenIds = new Set(base.map(b => b.id.toLowerCase()));
-    const seenNames = new Set(base.map(b => b.name.trim().toLowerCase()));
+    const list = (students || [])
+      .filter(s => s.className === className && String(s.name || '').trim())
+      .map((s, idx) => ({
+        urut: Number(s.urut) || (idx + 1),
+        id: cleanId(s.id),
+        name: String(s.name || '').trim(),
+        lp: normalizeGender(s.lp || s.gender)
+      }));
 
-    (students || []).forEach(s => {
-      if (s.className !== className) return;
-      const sid = cleanId(s.id);
-      const sname = String(s.name || '').trim();
-      if (!sname) return;
-      if ((sid && seenIds.has(sid.toLowerCase())) || seenNames.has(sname.toLowerCase())) return;
-      base.push({ id: sid, name: sname, lp: s.lp || '' });
-      if (sid) seenIds.add(sid.toLowerCase());
-      seenNames.add(sname.toLowerCase());
-    });
-
-    (records || []).forEach(r => {
-      if (r.className !== className) return;
-      const sid = cleanId(r.studentId);
-      const sname = String(r.name || '').trim();
-      if (!sname) return;
-      if ((sid && seenIds.has(sid.toLowerCase())) || seenNames.has(sname.toLowerCase())) return;
-      base.push({ id: sid, name: sname, lp: '' });
-      if (sid) seenIds.add(sid.toLowerCase());
-      seenNames.add(sname.toLowerCase());
-    });
-
-    return base;
+    list.sort((a, b) => (a.urut - b.urut) || a.name.localeCompare(b.name, 'id'));
+    return list;
   }
 
   function exportCSV() {
@@ -1909,7 +1840,6 @@
       : (settings.semester || 'Semester 1 (Ganjil)');
     const activeYear = settings.year || '2026/2027';
 
-    // Tentukan bulan & tahun target dari filter tanggal rekap atau tanggal terpilih di log/hari ini
     const refIso = dateFilter || selectedLogDate || todayStr();
     const refParts = getParts(refIso);
     const targetMonthName = refParts.bulan || 'Desember';
@@ -1918,7 +1848,6 @@
     const daysInMonth = new Date(Number(targetYearStr) || 2026, monthIndexZero + 1, 0).getDate();
 
     const filteredRecords = records.filter(r => {
-      const p = getParts(r.date);
       const matchType = tp === 'ALL' || (r.attType || 'Harian Kelas') === tp;
       const matchSem = semFilter === 'ALL' || !r.semester || r.semester === semFilter;
       const matchDate = !dateFilter || normalizeDate(r.date) === dateFilter;
@@ -1927,17 +1856,9 @@
 
     const targetClasses = (c && c !== 'ALL') ? [c] : Object.keys(CLASS_META);
 
-    // Total kolom:
-    // Col 1: No. Urut
-    // Col 2: NIS / NISN
-    // Col 3: NAMA SISWA
-    // Col 4: L/P
-    // Col 5..35: Tanggal 1..31 (31 kolom)
-    // Col 36: Hadir
-    // Col 37: Izin
-    // Col 38: Sakit
-    // Col 39: Alfa
-    // Total = 39 kolom (index terakhir = 38)
+    // Total 39 kolom:
+    // Col 1: No. Urut | Col 2: NISN / NIS | Col 3: NAMA SISWA | Col 4: L/P
+    // Col 5..35: Tanggal 1..31 | Col 36: Hadir | Col 37: Izin | Col 38: Sakit | Col 39: Alfa
     const LAST_COL_INDEX = 38;
 
     const worksheetsXml = targetClasses.map((className) => {
@@ -1945,8 +1866,7 @@
       const roster = buildClassRosterForExport(className);
       const classRecs = filteredRecords.filter(r => r.className === className);
 
-      // Map status per siswa & tanggal (1..31) dalam bulan target
-      const dayStatusByStudent = roster.map((st) => {
+      const dayStatusByStudent = roster.map((st, idx) => {
         const sid = cleanId(st.id).toLowerCase();
         const sname = String(st.name || '').trim().toLowerCase();
         const dayMap = new Map();
@@ -1977,12 +1897,20 @@
           else if (code === 'A') alfa++;
         }
 
-        return { st, dayMap, hadir, izin, sakit, alfa };
+        return {
+          urutDisplay: st.urut || (idx + 1),
+          st,
+          dayMap,
+          hadir,
+          izin,
+          sakit,
+          alfa
+        };
       });
 
       const columnsXml = [
         '<Column ss:Width="34"/>',
-        '<Column ss:Width="82"/>',
+        '<Column ss:Width="86"/>',
         '<Column ss:Width="185"/>',
         '<Column ss:Width="32"/>',
         ...Array.from({ length: 31 }, () => '<Column ss:Width="24"/>'),
@@ -1992,14 +1920,12 @@
         '<Column ss:Width="44"/>'
       ].join('\n');
 
-      // Baris 1-4: Kop / Identitas seperti format Absensi.xls
       const row1 = `<Row ss:Height="20"><Cell ss:MergeAcross="${LAST_COL_INDEX}" ss:StyleID="sTitle"><Data ss:Type="String">DAFTAR HADIR SISWA</Data></Cell></Row>`;
       const row2 = `<Row ss:Height="20"><Cell ss:MergeAcross="${LAST_COL_INDEX}" ss:StyleID="sTitle"><Data ss:Type="String">SDN PULOKALAPA III</Data></Cell></Row>`;
       const row3 = `<Row ss:Height="18"><Cell ss:MergeAcross="${LAST_COL_INDEX}" ss:StyleID="sTitle"><Data ss:Type="String">TAHUN PELAJARAN ${activeYear}</Data></Cell></Row>`;
       const row4 = `<Row ss:Height="18"><Cell ss:MergeAcross="${LAST_COL_INDEX}" ss:StyleID="sSubTitle"><Data ss:Type="String">Jenis Rombel: Kelas Utama - Nama Rombel: ${className} - ${activeSemester} - Wali Kelas: ${meta.wali}</Data></Cell></Row>`;
       const row5 = `<Row ss:Height="8"/>`;
 
-      // Baris 6: Header Utama (NOMOR, NAMA SISWA, L/P, Bulan..., REKAP JUMLAH)
       const row6Cells = [
         `<Cell ss:MergeAcross="1" ss:MergeDown="1" ss:StyleID="sHdr"><Data ss:Type="String">NOMOR</Data></Cell>`,
         `<Cell ss:Index="3" ss:MergeDown="2" ss:StyleID="sHdr"><Data ss:Type="String">NAMA SISWA</Data></Cell>`,
@@ -2008,11 +1934,8 @@
         `<Cell ss:Index="36" ss:MergeAcross="3" ss:MergeDown="2" ss:StyleID="sHdrSum"><Data ss:Type="String">REKAP JUMLAH</Data></Cell>`
       ];
       const row6 = `<Row ss:Height="20">${row6Cells.join('')}</Row>`;
-
-      // Baris 7: Lanjutan merge vertikal baris 6
       const row7 = `<Row ss:Height="18"/>`;
 
-      // Baris 8: Sub-header URUT, NISN / NIS, Tanggal
       const row8Cells = [
         `<Cell ss:Index="1" ss:StyleID="sHdrSub"><Data ss:Type="String">URUT</Data></Cell>`,
         `<Cell ss:Index="2" ss:StyleID="sHdrSub"><Data ss:Type="String">NISN / NIS</Data></Cell>`,
@@ -2020,7 +1943,6 @@
       ];
       const row8 = `<Row ss:Height="18">${row8Cells.join('')}</Row>`;
 
-      // Baris 9: Nomor Tanggal 1..31 + Kolom Hadir, Izin, Sakit, Alfa di ujung paling kanan
       const row9Cells = [
         cell('', 'sHdrNum'),
         cell('', 'sHdrNum'),
@@ -2034,8 +1956,7 @@
       ];
       const row9 = `<Row ss:Height="20">${row9Cells.join('')}</Row>`;
 
-      // Baris Siswa
-      const studentRowsXml = dayStatusByStudent.map((item, idx) => {
+      const studentRowsXml = dayStatusByStudent.map((item) => {
         const dayCells = [];
         for (let d = 1; d <= 31; d++) {
           const val = d <= daysInMonth ? (item.dayMap.get(d) || '') : '';
@@ -2044,8 +1965,8 @@
         }
 
         return `<Row ss:Height="19">` +
-          cell(idx + 1, 'sNum', 'Number') +
-          cell(item.st.id || '-', 'sText') +
+          cell(item.urutDisplay, 'sNum', 'Number') +
+          cell(item.st.id || '', 'sText') +
           cell(item.st.name, 'sName') +
           cell(item.st.lp || '', 'sCenter') +
           dayCells.join('') +
@@ -2056,7 +1977,6 @@
           `</Row>`;
       }).join('\n');
 
-      // Baris Total Hadir Per Tanggal di bagian bawah
       const dailyTotalCells = Array.from({ length: 31 }, (_, i) => {
         const d = i + 1;
         if (d > daysInMonth) return cell('-', 'sDisabled');
@@ -2077,7 +1997,6 @@
         cell(sumAlfaAll, 'sTotalRow', 'Number') +
         `</Row>`;
 
-      // Keterangan di bawah seperti format Absensi.xls
       const maleCount = roster.filter(r => r.lp === 'L').length;
       const femaleCount = roster.filter(r => r.lp === 'P').length;
       const footerRows = [
@@ -2372,6 +2291,7 @@
   });
 
   populateDaySelect();
+  document.getElementById('studentUrut').value = '1';
   document.getElementById('recapDate').value = todayStr();
   document.getElementById('holidayStartInput').value = todayStr();
   document.getElementById('holidayEndInput').value = todayStr();
