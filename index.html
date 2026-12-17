@@ -727,20 +727,142 @@
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_pulokalapa_v8_students';
-  const K_RECORDS  = 'qr_pulokalapa_v8_records';
-  const K_HOLIDAYS = 'qr_pulokalapa_v8_holidays';
-  const K_TEACHERS = 'qr_pulokalapa_v8_teachers';
-  const K_SESSION  = 'qr_pulokalapa_v8_session';
-  const K_SETTINGS = 'qr_pulokalapa_v8_settings';
-  const K_CLEARED_AT = 'qr_pulokalapa_v8_cleared_at';
-  const K_AUTH_THEME = 'qr_pulokalapa_v8_auth_theme';
+  const K_STUDENTS = 'qr_pulokalapa_v9_students';
+  const K_RECORDS  = 'qr_pulokalapa_v9_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v9_holidays';
+  const K_TEACHERS = 'qr_pulokalapa_v9_teachers';
+  const K_SESSION  = 'qr_pulokalapa_v9_session';
+  const K_SETTINGS = 'qr_pulokalapa_v9_settings';
+  const K_CLEARED_AT = 'qr_pulokalapa_v9_cleared_at';
+  const K_AUTH_THEME = 'qr_pulokalapa_v9_auth_theme';
 
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN_ID = [
     'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
     'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
   ];
+
+  const CLASS_META = {
+    'Kelas 1': { sheet: '1. Kelas 1', wali: 'NIKA RATNA JUWITA' },
+    'Kelas 2': { sheet: '2. Kelas 2', wali: 'NIKA RATNA JUWITA' },
+    'Kelas 3': { sheet: '3. Kelas 3', wali: 'Eyoh Rahmawati' },
+    'Kelas 4': { sheet: '4. Kelas 4', wali: 'IIN SURYANI' },
+    'Kelas 5': { sheet: '5. Kelas 5', wali: 'Tata' },
+    'Kelas 6': { sheet: '6. Kelas 6', wali: 'RIA TRINOPIANI SUPDIAH' }
+  };
+
+  const DEFAULT_CLASS_ROSTER = {
+    'Kelas 1': [
+      { id: '3199984835', name: 'AMANDA RAFANIA', lp: 'P' },
+      { id: '3183084814', name: 'AZKIA SALSABILA', lp: 'P' },
+      { id: '3190962263', name: 'BUNGA LESTARI MANDALIKA', lp: 'P' },
+      { id: '3199986142', name: 'DEDEN HERMANTO', lp: 'L' },
+      { id: '3201622624', name: 'FAEYZA ALFATIH', lp: 'L' },
+      { id: '3191703975', name: 'FAIS QENZI HAMIDAR', lp: 'L' },
+      { id: '3205380092', name: 'HAIKAL HAFIZ RAMADHAN', lp: 'L' },
+      { id: '3197734039', name: 'IHSAN IDRIS FAIRUS', lp: 'L' },
+      { id: '3193643798', name: 'NABILA SOLIHAT', lp: 'P' },
+      { id: '3190893113', name: 'NISYA SHENICA YULIANTI', lp: 'P' },
+      { id: '3198713357', name: 'NOPIKA DWI ARIANTI', lp: 'P' },
+      { id: '3199822687', name: 'PRAMESWARI FREYA INARA', lp: 'P' },
+      { id: '3192386168', name: 'RAHEL HERMAWAN', lp: 'L' },
+      { id: '3193517520', name: 'RUHYAT ARRASYID', lp: 'L' },
+      { id: '3190071718', name: 'SYAHRIAN ELZAN ALFARIZKY', lp: 'L' },
+      { id: '3197582673', name: 'WAWAN GUNAWAN', lp: 'L' },
+      { id: '3190570790', name: 'ZEIN IBRAHIM', lp: 'L' }
+    ],
+    'Kelas 2': [
+      { id: '252601001', name: 'ARIP ANAN MAULANA', lp: 'L' },
+      { id: '3185504932', name: 'Assyifa Bilqis Bastiar', lp: 'P' },
+      { id: '252601002', name: 'CANTIKA FEBRIANI', lp: 'P' },
+      { id: '252601003', name: 'ENJAY JAENUDIN', lp: 'L' },
+      { id: '252601004', name: 'FAJAR MAULANA FIKRI', lp: 'L' },
+      { id: '252601005', name: 'FATHUR AKBAR RAFADHAN', lp: 'L' },
+      { id: '252601006', name: 'MULYANI', lp: 'P' },
+      { id: '252601007', name: 'Nasha Indah Salsabila', lp: 'P' },
+      { id: '252601008', name: 'SHANUM SYAFA CEISYA', lp: 'P' },
+      { id: '252601009', name: 'SHIFA NUR AKIFAH', lp: 'P' },
+      { id: '252601010', name: 'WULANSARI', lp: 'P' },
+      { id: '252601011', name: 'ZALENDRA MALIQ ALMAGHRIBI', lp: 'L' }
+    ],
+    'Kelas 3': [
+      { id: '242501001', name: 'ABDUL HASAN KHOIRI AHLAQI', lp: 'L' },
+      { id: '242501002', name: 'ABDUL HUSENKHOIRI AHLAQI', lp: 'L' },
+      { id: '242501003', name: 'ADE SAPUTRA', lp: 'L' },
+      { id: '242501004', name: 'ARSYILA KHUMAIRA ALFATHUNNISA', lp: 'P' },
+      { id: '242501005', name: 'AZRIEL RAFIK SAPUTRA', lp: 'L' },
+      { id: '242501006', name: 'AZZAM AL KHALIFI', lp: 'L' },
+      { id: '242501007', name: 'CEP CAHYA RAMADHAN', lp: 'L' },
+      { id: '242501008', name: 'DIMAS TRI ANGGARA', lp: 'L' },
+      { id: '242501009', name: 'JEFRI AL BUKHORI', lp: 'L' },
+      { id: '242501010', name: 'MUHAMMAD ABIDZAR', lp: 'L' },
+      { id: '242501011', name: 'MUHAMMAD FAIRUZ NHAZIB', lp: 'L' },
+      { id: '242501012', name: 'MUHAMMAD GILANG PERMANA', lp: 'L' },
+      { id: '242501013', name: 'RANGGA DIPAYANA PERMANA', lp: 'L' },
+      { id: '242501014', name: 'SEKAR WANGI AZRIAN', lp: 'P' },
+      { id: '242501015', name: 'TASYA NURPADILLAH', lp: 'P' },
+      { id: '242501016', name: 'WILLY HAIRUL ANWAR', lp: 'L' }
+    ],
+    'Kelas 4': [
+      { id: '232401002', name: 'ADIRA KHAYANA ALDARI', lp: 'L' },
+      { id: '232401003', name: 'AZIZAH ZHAFIRA', lp: 'P' },
+      { id: '232401004', name: 'DAFALINO ADI JAYA', lp: 'L' },
+      { id: '232401005', name: 'DICKY ASFARUDIN', lp: 'L' },
+      { id: '232401007', name: 'HAYATUL AZZAHRA ALFAHIRA', lp: 'P' },
+      { id: '232401008', name: 'ISNA DAMAR JATI', lp: 'P' },
+      { id: '232401009', name: 'JIHAN AULIA FEBRIYANI', lp: 'P' },
+      { id: '232401010', name: 'JUNIAR ALFA ROMEO', lp: 'L' },
+      { id: '232401011', name: 'MIDO HOSAN ALKATIRI', lp: 'L' },
+      { id: '232401012', name: 'MUHAMMAD ERLANGGA AZRIAN', lp: 'L' },
+      { id: '232401014', name: 'MUHAMMAD HAFIZ ALAMSYAH', lp: 'L' },
+      { id: '242502017', name: 'NAJWA NURARAFAH', lp: 'P' },
+      { id: '232401015', name: 'NIAS SALSABILA', lp: 'P' },
+      { id: '3161519151', name: 'NURI AINUN NISSA', lp: 'P' },
+      { id: '232401016', name: 'OVI TRI UTARI', lp: 'P' },
+      { id: '232401017', name: 'PATWA', lp: 'L' },
+      { id: '232401018', name: 'REVALINA AGUSTIN', lp: 'P' },
+      { id: '232401019', name: 'ROSALINA APRILIYANTI', lp: 'P' },
+      { id: '232401020', name: 'YANTI FEBRYANA GILSHA', lp: 'P' }
+    ],
+    'Kelas 5': [
+      { id: '222301001', name: 'ADAM', lp: 'L' },
+      { id: '222301002', name: "ADYA MUKTI RIFA'I", lp: 'L' },
+      { id: '222301003', name: 'AHMAD MAULANA', lp: 'L' },
+      { id: '222301004', name: 'ARMAN PUTRA LINTANG', lp: 'L' },
+      { id: '222301005', name: 'BILAL ASH-SHIDDIQ DELIAN PUTRA', lp: 'L' },
+      { id: '222301007', name: 'FIRMAN ADRIANSAH', lp: 'L' },
+      { id: '222301008', name: 'MUHAMAD ALFA RIZKI', lp: 'L' },
+      { id: '222301009', name: 'MUHAMAD ARYAN KOSWARA', lp: 'L' },
+      { id: '222301010', name: 'QUEENSYA LACRISHIA SHAALIHA', lp: 'P' },
+      { id: '222301011', name: 'RAKA', lp: 'L' },
+      { id: '222301012', name: 'SALMAH HUSADAH', lp: 'P' },
+      { id: '222301013', name: 'SANTI FITRIYANI', lp: 'P' },
+      { id: '222301014', name: 'SILVIA LUTFIYATI DEWI', lp: 'P' },
+      { id: '222301015', name: 'ZAHRA AFRILIA', lp: 'P' }
+    ],
+    'Kelas 6': [
+      { id: '212201001', name: 'ABIDZAR KHAIRUL AZZAM', lp: 'L' },
+      { id: '212201002', name: 'AHMAD ALFATIR', lp: 'L' },
+      { id: '212201003', name: 'ALYSSA NAZILA SYAHROJI', lp: 'P' },
+      { id: '212201004', name: 'ANISA SYAWALANI', lp: 'P' },
+      { id: '212201005', name: 'AUDINA', lp: 'P' },
+      { id: '212201006', name: 'BILQIS ADIBAH SAEPUDIN', lp: 'P' },
+      { id: '212201007', name: 'DAFA PAHLEFI', lp: 'L' },
+      { id: '212201008', name: 'DEWI MULYATI', lp: 'P' },
+      { id: '212201009', name: 'FAUZAN HAFITA AL-FARIZI', lp: 'L' },
+      { id: '212201010', name: 'FITRI FADILA AZZAHRA', lp: 'P' },
+      { id: '212201011', name: 'IBASTIAR YUSUF', lp: 'L' },
+      { id: '212201012', name: 'INDAH NAILA ARUM', lp: 'P' },
+      { id: '212201013', name: 'INNAYAH MAULIDA ARFAH', lp: 'P' },
+      { id: '222302016', name: 'KEYLA FARIDA MARWA', lp: 'P' },
+      { id: '212201014', name: 'MUHAMMAD ALIANDO ALKHWARIZMY', lp: 'L' },
+      { id: '212201015', name: 'MUHAMMAD KHOIRUL ILHAM', lp: 'L' },
+      { id: '212201016', name: 'NABILA ANASTASYA PUTRI', lp: 'P' },
+      { id: '212201018', name: 'NAYLA AYUNDA FITRI', lp: 'P' },
+      { id: '212201017', name: 'NAZWA AURA RAMADHANI', lp: 'P' },
+      { id: '212201021', name: 'RIDO APRILLIO', lp: 'L' }
+    ]
+  };
 
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
@@ -1723,15 +1845,50 @@
       : '<tr><td colspan="12" style="color:var(--muted);">Tidak ada data sesuai filter.</td></tr>';
   }
 
+  function statusCodeShort(status) {
+    const st = String(status || '').trim().toLowerCase();
+    if (st === 'hadir' || st === 'h') return 'H';
+    if (st === 'izin' || st === 'i') return 'I';
+    if (st === 'sakit' || st === 's') return 'S';
+    if (st === 'alfa' || st === 'alpa' || st === 'a') return 'A';
+    return String(status || '').trim().toUpperCase().slice(0, 1);
+  }
+
+  function buildClassRosterForExport(className) {
+    const base = (DEFAULT_CLASS_ROSTER[className] || []).map(item => ({
+      id: cleanId(item.id),
+      name: item.name,
+      lp: item.lp || ''
+    }));
+    const seenIds = new Set(base.map(b => b.id.toLowerCase()));
+    const seenNames = new Set(base.map(b => b.name.trim().toLowerCase()));
+
+    (students || []).forEach(s => {
+      if (s.className !== className) return;
+      const sid = cleanId(s.id);
+      const sname = String(s.name || '').trim();
+      if (!sname) return;
+      if ((sid && seenIds.has(sid.toLowerCase())) || seenNames.has(sname.toLowerCase())) return;
+      base.push({ id: sid, name: sname, lp: s.lp || '' });
+      if (sid) seenIds.add(sid.toLowerCase());
+      seenNames.add(sname.toLowerCase());
+    });
+
+    (records || []).forEach(r => {
+      if (r.className !== className) return;
+      const sid = cleanId(r.studentId);
+      const sname = String(r.name || '').trim();
+      if (!sname) return;
+      if ((sid && seenIds.has(sid.toLowerCase())) || seenNames.has(sname.toLowerCase())) return;
+      base.push({ id: sid, name: sname, lp: '' });
+      if (sid) seenIds.add(sid.toLowerCase());
+      seenNames.add(sname.toLowerCase());
+    });
+
+    return base;
+  }
+
   function exportCSV() {
-    if (!records.length) return alert('Belum ada data absensi.');
-
-    const headers = [
-      'Hari', 'Tanggal', 'Bulan', 'Tahun', 'Tanggal Penuh', 'Jam',
-      'Jenis Absen', 'Mapel', 'Guru', 'Semester', 'Tahun Ajaran',
-      'NIS', 'Nama Siswa', 'Kelas', 'Status'
-    ];
-
     const escapeXml = (val) =>
       String(val ?? '')
         .replace(/&/g, '&amp;')
@@ -1739,46 +1896,445 @@
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 
-    const rowsXml = records.map((r) => {
-      const p = getParts(r.date);
-      const vals = [
-        r.hari || p.hari,
-        r.tanggal || p.tanggal,
-        r.bulan || p.bulan,
-        r.tahun || p.tahun,
-        p.iso,
-        r.time,
-        r.attType || 'Harian Kelas',
-        r.subject || 'Kelas',
-        r.teacher || '-',
-        r.semester || '-',
-        r.year || '-',
-        cleanId(r.studentId),
-        r.name,
-        r.className,
-        r.status
-      ];
-      return '<Row>' + vals.map((v) => `<Cell><Data ss:Type="String">${escapeXml(v)}</Data></Cell>`).join('') + '</Row>';
-    }).join('');
+    const cell = (val, styleId = 'sDefault', type = 'String') =>
+      `<Cell ss:StyleID="${styleId}"><Data ss:Type="${type}">${escapeXml(val)}</Data></Cell>`;
 
-    const headerRowXml = '<Row>' + headers.map((h) => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join('') + '</Row>';
+    const tp = document.getElementById('recapType').value;
+    const c = document.getElementById('recapClass').value;
+    const semFilter = document.getElementById('recapSemester').value;
+    const dateFilter = document.getElementById('recapDate').value;
+
+    const activeSemester = (semFilter && semFilter !== 'ALL')
+      ? semFilter
+      : (settings.semester || 'Semester 1 (Ganjil)');
+    const activeYear = settings.year || '2026/2027';
+
+    // Tentukan bulan & tahun target dari filter tanggal rekap atau tanggal terpilih di log/hari ini
+    const refIso = dateFilter || selectedLogDate || todayStr();
+    const refParts = getParts(refIso);
+    const targetMonthName = refParts.bulan || 'Desember';
+    const targetYearStr = refParts.tahun || '2026';
+    const monthIndexZero = Math.max(0, BULAN_ID.indexOf(targetMonthName));
+    const daysInMonth = new Date(Number(targetYearStr) || 2026, monthIndexZero + 1, 0).getDate();
+
+    const filteredRecords = records.filter(r => {
+      const p = getParts(r.date);
+      const matchType = tp === 'ALL' || (r.attType || 'Harian Kelas') === tp;
+      const matchSem = semFilter === 'ALL' || !r.semester || r.semester === semFilter;
+      const matchDate = !dateFilter || normalizeDate(r.date) === dateFilter;
+      return matchType && matchSem && matchDate;
+    });
+
+    const targetClasses = (c && c !== 'ALL') ? [c] : Object.keys(CLASS_META);
+
+    // Total kolom:
+    // Col 1: No. Urut
+    // Col 2: NIS / NISN
+    // Col 3: NAMA SISWA
+    // Col 4: L/P
+    // Col 5..35: Tanggal 1..31 (31 kolom)
+    // Col 36: Hadir
+    // Col 37: Izin
+    // Col 38: Sakit
+    // Col 39: Alfa
+    // Total = 39 kolom (index terakhir = 38)
+    const LAST_COL_INDEX = 38;
+
+    const worksheetsXml = targetClasses.map((className) => {
+      const meta = CLASS_META[className] || { sheet: className, wali: currentTeacher?.name || '-' };
+      const roster = buildClassRosterForExport(className);
+      const classRecs = filteredRecords.filter(r => r.className === className);
+
+      // Map status per siswa & tanggal (1..31) dalam bulan target
+      const dayStatusByStudent = roster.map((st) => {
+        const sid = cleanId(st.id).toLowerCase();
+        const sname = String(st.name || '').trim().toLowerCase();
+        const dayMap = new Map();
+
+        classRecs.forEach((r) => {
+          const p = getParts(r.date);
+          const sameMonth = !r.bulan || r.bulan === targetMonthName;
+          const sameYear = !r.tahun || String(r.tahun) === String(targetYearStr);
+          if (!sameMonth || !sameYear) return;
+
+          const rSid = cleanId(r.studentId).toLowerCase();
+          const rName = String(r.name || '').trim().toLowerCase();
+          const matchStudent = (sid && rSid && sid === rSid) || (sname && rName && sname === rName);
+          if (!matchStudent) return;
+
+          const dayNum = parseInt(p.tanggal, 10);
+          if (dayNum >= 1 && dayNum <= 31) {
+            dayMap.set(dayNum, statusCodeShort(r.status));
+          }
+        });
+
+        let hadir = 0, izin = 0, sakit = 0, alfa = 0;
+        for (let d = 1; d <= 31; d++) {
+          const code = dayMap.get(d);
+          if (code === 'H') hadir++;
+          else if (code === 'I') izin++;
+          else if (code === 'S') sakit++;
+          else if (code === 'A') alfa++;
+        }
+
+        return { st, dayMap, hadir, izin, sakit, alfa };
+      });
+
+      const columnsXml = [
+        '<Column ss:Width="34"/>',
+        '<Column ss:Width="82"/>',
+        '<Column ss:Width="185"/>',
+        '<Column ss:Width="32"/>',
+        ...Array.from({ length: 31 }, () => '<Column ss:Width="24"/>'),
+        '<Column ss:Width="44"/>',
+        '<Column ss:Width="44"/>',
+        '<Column ss:Width="44"/>',
+        '<Column ss:Width="44"/>'
+      ].join('\n');
+
+      // Baris 1-4: Kop / Identitas seperti format Absensi.xls
+      const row1 = `<Row ss:Height="20"><Cell ss:MergeAcross="${LAST_COL_INDEX}" ss:StyleID="sTitle"><Data ss:Type="String">DAFTAR HADIR SISWA</Data></Cell></Row>`;
+      const row2 = `<Row ss:Height="20"><Cell ss:MergeAcross="${LAST_COL_INDEX}" ss:StyleID="sTitle"><Data ss:Type="String">SDN PULOKALAPA III</Data></Cell></Row>`;
+      const row3 = `<Row ss:Height="18"><Cell ss:MergeAcross="${LAST_COL_INDEX}" ss:StyleID="sTitle"><Data ss:Type="String">TAHUN PELAJARAN ${activeYear}</Data></Cell></Row>`;
+      const row4 = `<Row ss:Height="18"><Cell ss:MergeAcross="${LAST_COL_INDEX}" ss:StyleID="sSubTitle"><Data ss:Type="String">Jenis Rombel: Kelas Utama - Nama Rombel: ${className} - ${activeSemester} - Wali Kelas: ${meta.wali}</Data></Cell></Row>`;
+      const row5 = `<Row ss:Height="8"/>`;
+
+      // Baris 6: Header Utama (NOMOR, NAMA SISWA, L/P, Bulan..., REKAP JUMLAH)
+      const row6Cells = [
+        `<Cell ss:MergeAcross="1" ss:MergeDown="1" ss:StyleID="sHdr"><Data ss:Type="String">NOMOR</Data></Cell>`,
+        `<Cell ss:Index="3" ss:MergeDown="2" ss:StyleID="sHdr"><Data ss:Type="String">NAMA SISWA</Data></Cell>`,
+        `<Cell ss:Index="4" ss:MergeDown="2" ss:StyleID="sHdr"><Data ss:Type="String">L/P</Data></Cell>`,
+        `<Cell ss:Index="5" ss:MergeAcross="30" ss:MergeDown="1" ss:StyleID="sHdr"><Data ss:Type="String">Bulan ${targetMonthName} ${targetYearStr}</Data></Cell>`,
+        `<Cell ss:Index="36" ss:MergeAcross="3" ss:MergeDown="2" ss:StyleID="sHdrSum"><Data ss:Type="String">REKAP JUMLAH</Data></Cell>`
+      ];
+      const row6 = `<Row ss:Height="20">${row6Cells.join('')}</Row>`;
+
+      // Baris 7: Lanjutan merge vertikal baris 6
+      const row7 = `<Row ss:Height="18"/>`;
+
+      // Baris 8: Sub-header URUT, NISN / NIS, Tanggal
+      const row8Cells = [
+        `<Cell ss:Index="1" ss:StyleID="sHdrSub"><Data ss:Type="String">URUT</Data></Cell>`,
+        `<Cell ss:Index="2" ss:StyleID="sHdrSub"><Data ss:Type="String">NISN / NIS</Data></Cell>`,
+        `<Cell ss:Index="5" ss:MergeAcross="30" ss:StyleID="sHdrSub"><Data ss:Type="String">Tanggal</Data></Cell>`
+      ];
+      const row8 = `<Row ss:Height="18">${row8Cells.join('')}</Row>`;
+
+      // Baris 9: Nomor Tanggal 1..31 + Kolom Hadir, Izin, Sakit, Alfa di ujung paling kanan
+      const row9Cells = [
+        cell('', 'sHdrNum'),
+        cell('', 'sHdrNum'),
+        cell('', 'sHdrNum'),
+        cell('', 'sHdrNum'),
+        ...Array.from({ length: 31 }, (_, i) => cell(String(i + 1), 'sHdrNum')),
+        cell('Hadir', 'sHdrCount'),
+        cell('Izin', 'sHdrCount'),
+        cell('Sakit', 'sHdrCount'),
+        cell('Alfa', 'sHdrCount')
+      ];
+      const row9 = `<Row ss:Height="20">${row9Cells.join('')}</Row>`;
+
+      // Baris Siswa
+      const studentRowsXml = dayStatusByStudent.map((item, idx) => {
+        const dayCells = [];
+        for (let d = 1; d <= 31; d++) {
+          const val = d <= daysInMonth ? (item.dayMap.get(d) || '') : '';
+          const st = d > daysInMonth ? 'sDisabled' : (val ? 'sCode' : 'sCell');
+          dayCells.push(cell(val, st));
+        }
+
+        return `<Row ss:Height="19">` +
+          cell(idx + 1, 'sNum', 'Number') +
+          cell(item.st.id || '-', 'sText') +
+          cell(item.st.name, 'sName') +
+          cell(item.st.lp || '', 'sCenter') +
+          dayCells.join('') +
+          cell(item.hadir, 'sCountH', 'Number') +
+          cell(item.izin, 'sCountI', 'Number') +
+          cell(item.sakit, 'sCountS', 'Number') +
+          cell(item.alfa, 'sCountA', 'Number') +
+          `</Row>`;
+      }).join('\n');
+
+      // Baris Total Hadir Per Tanggal di bagian bawah
+      const dailyTotalCells = Array.from({ length: 31 }, (_, i) => {
+        const d = i + 1;
+        if (d > daysInMonth) return cell('-', 'sDisabled');
+        const cnt = dayStatusByStudent.filter(item => item.dayMap.get(d) === 'H').length;
+        return cell(cnt, 'sTotalRow', 'Number');
+      });
+      const sumHadirAll = dayStatusByStudent.reduce((a, b) => a + b.hadir, 0);
+      const sumIzinAll  = dayStatusByStudent.reduce((a, b) => a + b.izin, 0);
+      const sumSakitAll = dayStatusByStudent.reduce((a, b) => a + b.sakit, 0);
+      const sumAlfaAll  = dayStatusByStudent.reduce((a, b) => a + b.alfa, 0);
+
+      const totalRowXml = `<Row ss:Height="20">` +
+        `<Cell ss:MergeAcross="3" ss:StyleID="sTotalLabel"><Data ss:Type="String">JUMLAH HADIR HARIAN</Data></Cell>` +
+        dailyTotalCells.join('') +
+        cell(sumHadirAll, 'sTotalRow', 'Number') +
+        cell(sumIzinAll, 'sTotalRow', 'Number') +
+        cell(sumSakitAll, 'sTotalRow', 'Number') +
+        cell(sumAlfaAll, 'sTotalRow', 'Number') +
+        `</Row>`;
+
+      // Keterangan di bawah seperti format Absensi.xls
+      const maleCount = roster.filter(r => r.lp === 'L').length;
+      const femaleCount = roster.filter(r => r.lp === 'P').length;
+      const footerRows = [
+        `<Row ss:Height="10"/>`,
+        `<Row ss:Height="17"><Cell ss:MergeAcross="1" ss:StyleID="sBold"><Data ss:Type="String">Keterangan</Data></Cell></Row>`,
+        `<Row ss:Height="16">${cell('H', 'sCenter')}${cell('Hadir', 'sText')}</Row>`,
+        `<Row ss:Height="16">${cell('I', 'sCenter')}${cell('Izin', 'sText')}</Row>`,
+        `<Row ss:Height="16">${cell('S', 'sCenter')}${cell('Sakit', 'sText')}</Row>`,
+        `<Row ss:Height="16">${cell('A', 'sCenter')}${cell('Alfa / Alpa', 'sText')}</Row>`,
+        `<Row ss:Height="8"/>`,
+        `<Row ss:Height="17">${cell('Laki-Laki', 'sText')}${cell('', 'sText')}${cell(`:  ${maleCount} Orang`, 'sText')}</Row>`,
+        `<Row ss:Height="17">${cell('Perempuan', 'sText')}${cell('', 'sText')}${cell(`:  ${femaleCount} Orang`, 'sText')}</Row>`,
+        `<Row ss:Height="17">${cell('Jumlah', 'sBold')}${cell('', 'sText')}${cell(`:  ${roster.length} Orang`, 'sBold')}</Row>`
+      ].join('\n');
+
+      const safeSheetName = escapeXml(meta.sheet.slice(0, 31));
+      return `
+  <Worksheet ss:Name="${safeSheetName}">
+    <Table>
+      ${columnsXml}
+      ${row1}
+      ${row2}
+      ${row3}
+      ${row4}
+      ${row5}
+      ${row6}
+      ${row7}
+      ${row8}
+      ${row9}
+      ${studentRowsXml}
+      ${totalRowXml}
+      ${footerRows}
+    </Table>
+  </Worksheet>`;
+    }).join('\n');
 
     const xlsXml = `<?xml version="1.0" encoding="UTF-8"?>
 <?mso-application progid="Excel.Sheet"?>
 <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-  <Worksheet ss:Name="Rekap Absensi">
-    <Table>
-      ${headerRowXml}
-      ${rowsXml}
-    </Table>
-  </Worksheet>
+  <Styles>
+    <Style ss:ID="sDefault">
+      <Alignment ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10"/>
+    </Style>
+    <Style ss:ID="sTitle">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Font ss:FontName="Book Antiqua" ss:Size="12" ss:Bold="1"/>
+    </Style>
+    <Style ss:ID="sSubTitle">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+    </Style>
+    <Style ss:ID="sHdr">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Book Antiqua" ss:Size="10" ss:Bold="1"/>
+      <Interior ss:Color="#DBEAFE" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sHdrSum">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Book Antiqua" ss:Size="10" ss:Bold="1"/>
+      <Interior ss:Color="#FEF3C7" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sHdrSub">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/>
+      <Interior ss:Color="#EFF6FF" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sHdrNum">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/>
+    </Style>
+    <Style ss:ID="sHdrCount">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/>
+      <Interior ss:Color="#FEF3C7" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sNum">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10"/>
+    </Style>
+    <Style ss:ID="sText">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10"/>
+    </Style>
+    <Style ss:ID="sName">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+    </Style>
+    <Style ss:ID="sCenter">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10"/>
+    </Style>
+    <Style ss:ID="sCell">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="9"/>
+    </Style>
+    <Style ss:ID="sCode">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="9" ss:Bold="1"/>
+      <Interior ss:Color="#DCFCE7" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sDisabled">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="9" ss:Color="#94A3B8"/>
+      <Interior ss:Color="#F1F5F9" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sCountH">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+      <Interior ss:Color="#ECFDF5" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sCountI">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+      <Interior ss:Color="#F0F9FF" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sCountS">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+      <Interior ss:Color="#FFFBEB" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sCountA">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+      <Interior ss:Color="#FEF2F2" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sTotalLabel">
+      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sTotalRow">
+      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+      <Borders>
+        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
+        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
+      </Borders>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+      <Interior ss:Color="#F8FAFC" ss:Pattern="Solid"/>
+    </Style>
+    <Style ss:ID="sBold">
+      <Alignment ss:Vertical="Center"/>
+      <Font ss:FontName="Calibri" ss:Size="10" ss:Bold="1"/>
+    </Style>
+  </Styles>
+  ${worksheetsXml}
 </Workbook>`;
 
     const blob = new Blob(['\uFEFF' + xlsXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `rekap-absensi-pulokalapa3-${todayStr()}.xls`;
+    a.download = `rekap-absensi-pulokalapa3-${targetMonthName}-${targetYearStr}.xls`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
