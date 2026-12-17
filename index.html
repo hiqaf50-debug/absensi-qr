@@ -217,7 +217,7 @@
       </label>
     </div>
     <div class="form-row grow" style="justify-content:flex-end;">
-      <input type="url" id="gasUrlInput" class="grow" placeholder="Tempel Web App URL Google Apps Script (.../exec)" />
+      <input type="url" id="gasUrlInput" class="grow" placeholder="Web App URL Google Apps Script (.../exec)" />
       <button class="btn-primary" onclick="saveGasUrlAndSync()">Hubungkan & Sinkron</button>
     </div>
   </div>
@@ -379,16 +379,21 @@
 </div>
 
 <script>
-  const K_STUDENTS = 'qr_absen_v6_students';
-  const K_RECORDS  = 'qr_absen_v6_records';
-  const K_SETTINGS = 'qr_absen_v6_settings';
-  const K_GAS_URL  = 'qr_absen_v6_gas_url';
-  const K_CLEARED_AT = 'qr_absen_v6_cleared_at';
+  // ISIKAN LINK /exec ANDA DI SINI AGAR PERMANEN DI HP & LAPTOP:
+  const DEFAULT_GAS_URL = 'TEMPEL_URL_EXEC_ANDA_DI_SINI';
+
+  const K_STUDENTS = 'qr_absen_v7_students';
+  const K_RECORDS  = 'qr_absen_v7_records';
+  const K_SETTINGS = 'qr_absen_v7_settings';
+  const K_GAS_URL  = 'qr_absen_v7_gas_url';
+  const K_CLEARED_AT = 'qr_absen_v7_cleared_at';
 
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
   let settings = JSON.parse(localStorage.getItem(K_SETTINGS) || '{"semester":"Semester 1 (Ganjil)","year":"2026/2027"}');
-  let gasUrl   = localStorage.getItem(K_GAS_URL) || '';
+  let gasUrl   = (DEFAULT_GAS_URL && !DEFAULT_GAS_URL.includes('TEMPEL_URL_EXEC'))
+    ? DEFAULT_GAS_URL
+    : (localStorage.getItem(K_GAS_URL) || '');
   let clearedAt = Number(localStorage.getItem(K_CLEARED_AT) || '0');
 
   let html5QrCode = null;
@@ -396,6 +401,7 @@
   let lastTime = 0;
   let syncTimer = null;
   let isSyncing = false;
+  let pendingPushes = new Map();
 
   function normalizeDate(val) {
     if (!val) return '';
@@ -459,6 +465,7 @@
   }
 
   function mergeRecords(remoteList, localList) {
+    const now = Date.now();
     const normalizedRemote = (remoteList || []).map(r => ({
       date: normalizeDate(r.date),
       time: cleanId(r.time),
@@ -467,11 +474,10 @@
       studentId: cleanId(r.studentId),
       name: String(r.name || '').trim(),
       className: String(r.className || '').trim(),
-      status: String(r.status || 'Hadir').trim(),
-      ts: Number(r.ts || 0)
+      status: String(r.status || 'Hadir').trim()
     })).filter(r => r.date && r.studentId);
 
-    if (Date.now() - clearedAt < 4000 && normalizedRemote.length === 0) {
+    if (now - clearedAt < 4000 && normalizedRemote.length === 0) {
       return [];
     }
 
@@ -480,21 +486,21 @@
       map.set(`${r.date}__${r.studentId}`, r);
     });
 
+    pendingPushes.forEach((item, key) => {
+      if (now - item.sentAt < 3500) {
+        map.set(key, item.record);
+      } else {
+        pendingPushes.delete(key);
+      }
+    });
+
     (localList || []).forEach(r => {
       const d = normalizeDate(r.date);
       const sid = cleanId(r.studentId);
       if (!d || !sid) return;
       const key = `${d}__${sid}`;
-      const localItem = { ...r, date: d, studentId: sid, time: cleanId(r.time) };
-      if (!map.has(key)) {
-        if (Date.now() - clearedAt > 4000) {
-          map.set(key, localItem);
-        }
-      } else {
-        const remoteItem = map.get(key);
-        if ((localItem.ts || 0) > (remoteItem.ts || 0) + 2500) {
-          map.set(key, localItem);
-        }
+      if (!map.has(key) && now - clearedAt > 4000) {
+        map.set(key, { ...r, date: d, studentId: sid, time: cleanId(r.time) });
       }
     });
 
@@ -506,7 +512,8 @@
   }
 
   async function saveGasUrlAndSync() {
-    gasUrl = document.getElementById('gasUrlInput').value.trim();
+    const typed = document.getElementById('gasUrlInput').value.trim();
+    gasUrl = typed || ((DEFAULT_GAS_URL && !DEFAULT_GAS_URL.includes('TEMPEL_URL_EXEC')) ? DEFAULT_GAS_URL : '');
     localStorage.setItem(K_GAS_URL, gasUrl);
     if (!gasUrl) {
       setSyncBadge('Belum Terhubung Sheet', false);
@@ -546,6 +553,10 @@
 
   async function pushToSheet(payload) {
     if (!gasUrl) return;
+    if (payload.action === 'upsertAttendance' && payload.record) {
+      const key = `${normalizeDate(payload.record.date)}__${cleanId(payload.record.studentId)}`;
+      pendingPushes.set(key, { record: payload.record, sentAt: Date.now() });
+    }
     try {
       await fetch(gasUrl, {
         method: 'POST',
@@ -553,7 +564,7 @@
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(payload)
       });
-      setTimeout(() => { pullFromSheet(true); }, 1400);
+      setTimeout(() => { pullFromSheet(true); }, 1800);
     } catch {
       setSyncBadge('Gagal Kirim ke Sheet', false);
     }
@@ -691,8 +702,7 @@
       studentId: sid,
       name: student.name,
       className: student.className,
-      status,
-      ts: Date.now()
+      status
     };
 
     if (existing) {
@@ -832,6 +842,10 @@
       pullFromSheet(true);
     }
   });
+
+  if (gasUrl) {
+    localStorage.setItem(K_GAS_URL, gasUrl);
+  }
 
   document.getElementById('todayBadge').textContent = todayStr();
   document.getElementById('recapDate').value = todayStr();
