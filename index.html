@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Absensi QR Code + Google Sheets</title>
+  <title>Absensi QR SDN Pulokalapa III</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -12,8 +12,9 @@
     :root {
       --bg: #f1f5f9;
       --surface: #ffffff;
-      --primary: #4f46e5;
-      --primary-soft: #eef2ff;
+      --primary: #1e3a8a;
+      --primary-2: #0284c7;
+      --primary-soft: #eff6ff;
       --success: #10b981;
       --success-bg: #ecfdf5;
       --warning: #f59e0b;
@@ -31,36 +32,42 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
     body {
-      background: radial-gradient(circle at top left, #e0e7ff 0%, #f1f5f9 38%, #f8fafc 100%);
+      background: radial-gradient(circle at top left, #dbeafe 0%, #f1f5f9 40%, #f8fafc 100%);
       color: var(--text);
       min-height: 100vh;
       padding: 20px;
       line-height: 1.5;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container { max-width: 1220px; margin: 0 auto; }
 
     .hero {
-      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #0ea5e9 100%);
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 55%, #0284c7 100%);
       color: #fff;
       border-radius: 22px;
-      padding: 22px 26px;
+      padding: 20px 24px;
       margin-bottom: 18px;
-      box-shadow: 0 20px 35px -12px rgba(79, 70, 229, 0.35);
+      box-shadow: 0 20px 35px -12px rgba(30, 58, 138, 0.35);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
     }
-    .hero h1 { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; }
-    .hero p { font-size: 0.88rem; opacity: 0.92; margin-top: 4px; }
+    .brand-box { display: flex; align-items: center; gap: 14px; }
+    .school-logo {
+      width: 64px; height: 64px; object-fit: contain;
+      background: #fff; border-radius: 14px; padding: 4px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+    }
+    .hero h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    .hero p { font-size: 0.86rem; opacity: 0.92; margin-top: 2px; }
 
     .period-bar {
       display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
       background: rgba(255, 255, 255, 0.15); backdrop-filter: blur(8px);
       padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.24);
     }
-    .period-bar label { font-size: 0.75rem; font-weight: 600; opacity: 0.9; display: block; margin-bottom: 2px; }
+    .period-bar label { font-size: 0.74rem; font-weight: 600; opacity: 0.9; display: block; margin-bottom: 2px; }
     .period-bar select {
       background: #fff; color: var(--text); border: none;
       padding: 7px 10px; border-radius: 8px; font-size: 0.84rem; font-weight: 600;
@@ -77,6 +84,13 @@
       background: var(--warning-bg); color: #92400e;
     }
     .sync-pill.connected { background: var(--success-bg); color: #065f46; }
+
+    .holiday-notice {
+      background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e;
+      border-radius: 14px; padding: 12px 16px; margin-bottom: 18px;
+      font-weight: 700; font-size: 0.9rem; display: none;
+    }
+    .holiday-notice.show { display: block; }
 
     .tabs {
       display: inline-flex; flex-wrap: wrap; gap: 6px;
@@ -114,19 +128,19 @@
     }
     .card h2 { font-size: 1.05rem; font-weight: 800; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
     .form-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
     input[type="text"], input[type="url"], input[type="date"], select {
-      padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
-      font-size: 0.88rem; background: #fff; color: var(--text); outline: none;
+      padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 0.86rem; background: #fff; color: var(--text); outline: none;
     }
     input:focus, select:focus { border-color: var(--primary); }
-    .grow { flex: 1; min-width: 180px; }
+    .grow { flex: 1; min-width: 170px; }
 
     button {
-      padding: 10px 15px; border: none; border-radius: 10px; cursor: pointer;
-      font-weight: 700; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 14px; border: none; border-radius: 10px; cursor: pointer;
+      font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-success { background: var(--success); color: #fff; }
@@ -136,7 +150,7 @@
 
     .scanner-wrap {
       background: #0f172a; border-radius: 14px; padding: 10px;
-      min-height: 250px; display: flex; align-items: center; justify-content: center;
+      min-height: 240px; display: flex; align-items: center; justify-content: center;
       margin-bottom: 12px; overflow: hidden;
     }
     #reader { width: 100%; max-width: 420px; }
@@ -150,27 +164,29 @@
     .toast-status.err { display: block; background: var(--danger-bg); color: #991b1b; border: 1px solid #fecaca; }
 
     .qr-grid {
-      display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
       gap: 14px; margin-top: 12px;
     }
     .qr-card {
       border: 1.5px solid var(--border); border-radius: 14px; padding: 14px;
       text-align: center; background: #fff; break-inside: avoid;
     }
+    .qr-logo { width: 34px; height: 34px; object-fit: contain; margin: 0 auto 4px; display: block; }
+    .qr-school { font-size: 0.7rem; font-weight: 800; color: var(--primary); letter-spacing: 0.02em; }
     .qr-chip {
       display: inline-block; background: var(--primary-soft); color: var(--primary);
-      font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; margin-bottom: 5px;
+      font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; margin: 4px 0;
     }
     .qr-name { font-weight: 800; font-size: 0.95rem; }
     .qr-meta { font-size: 0.76rem; color: var(--muted); }
     .qr-box { display: flex; justify-content: center; margin: 10px auto; }
 
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: #f8fafc; font-weight: 700; color: var(--muted); font-size: 0.78rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #f8fafc; font-weight: 700; color: var(--muted); font-size: 0.76rem; }
 
-    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 800; }
+    .badge { padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
     .badge-Hadir { background: var(--success-bg); color: #047857; }
     .badge-Izin { background: var(--info-bg); color: #0369a1; }
     .badge-Sakit { background: var(--warning-bg); color: #b45309; }
@@ -186,9 +202,12 @@
 <body>
 <div class="container">
   <header class="hero no-print">
-    <div>
-      <h1>Absensi QR Code + Google Sheets</h1>
-      <p>Tampilan & status kehadiran sinkron di HP maupun laptop</p>
+    <div class="brand-box">
+      <img src="logo-sd.jpeg" onerror="this.src='logo sd.jpeg'" alt="Logo SDN Pulokalapa III" class="school-logo" />
+      <div>
+        <h1>Absensi QR SDN Pulokalapa III</h1>
+        <p>Kec. Lemahabang, Kab. Karawang — Otomatis per Hari, Tanggal, Bulan & Tahun</p>
+      </div>
     </div>
     <div class="period-bar">
       <div>
@@ -209,6 +228,8 @@
     </div>
   </header>
 
+  <div id="holidayBanner" class="holiday-notice no-print"></div>
+
   <div class="sync-banner no-print">
     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
       <span id="syncBadge" class="sync-pill">Belum Terhubung Sheet</span>
@@ -223,9 +244,9 @@
   </div>
 
   <div class="tabs no-print">
-    <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan Absensi</button>
+    <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan & Log Kehadiran</button>
     <button class="tab-btn" onclick="switchTab('students', this)">2. Data Siswa & QR</button>
-    <button class="tab-btn" onclick="switchTab('recap', this)">3. Rekap & Export</button>
+    <button class="tab-btn" onclick="switchTab('recap', this)">3. Rekap & Hari Libur</button>
   </div>
 
   <div class="stats-grid no-print">
@@ -234,7 +255,7 @@
       <div>👥</div>
     </div>
     <div class="stat-card">
-      <div><div class="stat-label">Hadir Hari Ini</div><div class="stat-val" id="statHadir" style="color:var(--success);">0</div></div>
+      <div><div class="stat-label">Hadir (Tanggal Dipilih)</div><div class="stat-val" id="statHadir" style="color:var(--success);">0</div></div>
       <div>✅</div>
     </div>
     <div class="stat-card">
@@ -247,6 +268,7 @@
     </div>
   </div>
 
+  <!-- PANEL 1: SCAN & LOG RIWAYAT -->
   <section id="panel-scan" class="panel active">
     <div class="grid-2">
       <div class="card">
@@ -282,9 +304,42 @@
 
       <div class="card">
         <div class="card-header">
-          <h2>Log Kehadiran Hari Ini</h2>
-          <span id="todayBadge" class="qr-chip"></span>
+          <div>
+            <h2>Log Kehadiran</h2>
+            <p style="font-size:0.78rem; color:var(--muted);">Log "Hari Ini" otomatis ter-reset setiap pergantian hari. Pilih tanggal/bulan/tahun untuk melihat riwayat.</p>
+          </div>
+          <button class="btn-outline" onclick="resetLogToToday()">Kembali ke Hari Ini</button>
         </div>
+
+        <div class="form-row no-print" style="margin-bottom:12px;">
+          <select id="logDaySelect" onchange="syncDateFromSelectors('log')" title="Tanggal">
+            <option value="">Tgl</option>
+          </select>
+          <select id="logMonthSelect" onchange="syncDateFromSelectors('log')" title="Bulan">
+            <option value="01">Januari</option>
+            <option value="02">Februari</option>
+            <option value="03">Maret</option>
+            <option value="04">April</option>
+            <option value="05">Mei</option>
+            <option value="06">Juni</option>
+            <option value="07">Juli</option>
+            <option value="08">Agustus</option>
+            <option value="09">September</option>
+            <option value="10">Oktober</option>
+            <option value="11">November</option>
+            <option value="12">Desember</option>
+          </select>
+          <select id="logYearSelect" onchange="syncDateFromSelectors('log')" title="Tahun">
+            <option value="2025">2025</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+            <option value="2028">2028</option>
+          </select>
+          <input type="date" id="logDatePicker" onchange="syncSelectorsFromDate('log')" />
+        </div>
+
+        <div id="logSelectedInfo" style="font-size:0.84rem; font-weight:700; color:var(--primary); margin-bottom:8px;"></div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -297,6 +352,7 @@
     </div>
   </section>
 
+  <!-- PANEL 2: SISWA & QR -->
   <section id="panel-students" class="panel">
     <div class="card no-print">
       <h2>Tambah Siswa Baru</h2>
@@ -332,14 +388,37 @@
 
     <div class="card">
       <div class="card-header">
-        <h2>Kartu QR Code Siswa</h2>
+        <h2>Kartu QR Code Siswa — SDN Pulokalapa III</h2>
         <span id="printPeriodInfo" style="font-size:0.82rem; font-weight:700; color:var(--muted);"></span>
       </div>
       <div id="qrListContainer" class="qr-grid"></div>
     </div>
   </section>
 
+  <!-- PANEL 3: REKAP & HARI LIBUR -->
   <section id="panel-recap" class="panel">
+    <div class="card no-print">
+      <div class="card-header">
+        <h2>Pengaturan Hari Libur (Sabtu & Minggu Otomatis Libur)</h2>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+        Hari <strong>Sabtu</strong> dan <strong>Minggu</strong> otomatis libur tanpa absen. Tambahkan tanggal khusus di bawah untuk libur dadakan, libur semester, atau tanggal merah lainnya.
+      </p>
+      <div class="form-row">
+        <input type="date" id="holidayDateInput" />
+        <input type="text" id="holidayNoteInput" class="grow" placeholder="Keterangan libur (cth: Libur Semester Ganjil / Libur Dadakan)" />
+        <button class="btn-primary" onclick="addHoliday()">+ Tambah Hari Libur</button>
+      </div>
+      <div class="table-wrap" style="margin-top:12px;">
+        <table>
+          <thead>
+            <tr><th>Hari</th><th>Tanggal</th><th>Keterangan</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="holidayListBody"></tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-header">
         <h2>Rekap Absensi</h2>
@@ -367,8 +446,8 @@
         <table>
           <thead>
             <tr>
-              <th>Tanggal</th><th>Jam</th><th>Semester</th><th>Tahun Ajaran</th>
-              <th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th>
+              <th>Hari</th><th>Tanggal</th><th>Bulan</th><th>Tahun</th><th>Jam</th>
+              <th>Semester</th><th>Tahun Ajaran</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Status</th>
             </tr>
           </thead>
           <tbody id="recapBody"></tbody>
@@ -381,18 +460,27 @@
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_absen_v7_students';
-  const K_RECORDS  = 'qr_absen_v7_records';
-  const K_SETTINGS = 'qr_absen_v7_settings';
-  const K_GAS_URL  = 'qr_absen_v7_gas_url';
-  const K_CLEARED_AT = 'qr_absen_v7_cleared_at';
+  const K_STUDENTS = 'qr_pulokalapa_v1_students';
+  const K_RECORDS  = 'qr_pulokalapa_v1_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v1_holidays';
+  const K_SETTINGS = 'qr_pulokalapa_v1_settings';
+  const K_GAS_URL  = 'qr_pulokalapa_v1_gas_url';
+  const K_CLEARED_AT = 'qr_pulokalapa_v1_cleared_at';
+
+  const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  const BULAN_ID = [
+    'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+  ];
 
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
+  let holidays = JSON.parse(localStorage.getItem(K_HOLIDAYS) || '[]');
   let settings = JSON.parse(localStorage.getItem(K_SETTINGS) || '{"semester":"Semester 1 (Ganjil)","year":"2026/2027"}');
   let gasUrl   = DEFAULT_GAS_URL || (localStorage.getItem(K_GAS_URL) || '');
   let clearedAt = Number(localStorage.getItem(K_CLEARED_AT) || '0');
 
+  let selectedLogDate = todayStr();
   let html5QrCode = null;
   let lastCode = '';
   let lastTime = 0;
@@ -412,6 +500,35 @@
     return s;
   }
 
+  function getParts(isoStr) {
+    const clean = normalizeDate(isoStr);
+    const parts = clean.split('-');
+    if (parts.length === 3) {
+      const y = parts[0];
+      const mNum = parseInt(parts[1], 10);
+      const dNum = parseInt(parts[2], 10);
+      const dt = new Date(Number(y), mNum - 1, dNum);
+      return {
+        iso: clean,
+        hari: HARI_ID[dt.getDay()] || '',
+        tanggal: String(dNum).padStart(2, '0'),
+        bulan: BULAN_ID[mNum - 1] || parts[1],
+        tahun: y,
+        dayIndex: dt.getDay()
+      };
+    }
+    return { iso: clean, hari: '', tanggal: '', bulan: '', tahun: '', dayIndex: -1 };
+  }
+
+  function getHolidayInfo(isoStr) {
+    const p = getParts(isoStr);
+    if (p.dayIndex === 6) return 'Hari Sabtu (Libur Akhir Pekan)';
+    if (p.dayIndex === 0) return 'Hari Minggu (Libur Akhir Pekan)';
+    const custom = holidays.find(h => normalizeDate(h.date) === p.iso);
+    if (custom) return `Hari Libur: ${custom.note}`;
+    return null;
+  }
+
   function cleanId(val) {
     return String(val || '').replace(/^'/, '').trim();
   }
@@ -428,9 +545,22 @@
   function saveLocal() {
     localStorage.setItem(K_STUDENTS, JSON.stringify(students));
     localStorage.setItem(K_RECORDS, JSON.stringify(records));
+    localStorage.setItem(K_HOLIDAYS, JSON.stringify(holidays));
     localStorage.setItem(K_SETTINGS, JSON.stringify(settings));
     localStorage.setItem(K_CLEARED_AT, String(clearedAt));
     updateStats();
+    updateHolidayBanner();
+  }
+
+  function updateHolidayBanner() {
+    const banner = document.getElementById('holidayBanner');
+    const info = getHolidayInfo(todayStr());
+    if (info) {
+      banner.textContent = `📅 Hari ini (${getParts(todayStr()).hari}, ${todayStr()}) adalah ${info} — absensi scan dinonaktifkan.`;
+      banner.classList.add('show');
+    } else {
+      banner.classList.remove('show');
+    }
   }
 
   function saveSettings() {
@@ -463,16 +593,23 @@
 
   function mergeRecords(remoteList, localList) {
     const now = Date.now();
-    const normalizedRemote = (remoteList || []).map(r => ({
-      date: normalizeDate(r.date),
-      time: cleanId(r.time),
-      semester: String(r.semester || '').trim(),
-      year: String(r.year || '').trim(),
-      studentId: cleanId(r.studentId),
-      name: String(r.name || '').trim(),
-      className: String(r.className || '').trim(),
-      status: String(r.status || 'Hadir').trim()
-    })).filter(r => r.date && r.studentId);
+    const normalizedRemote = (remoteList || []).map(r => {
+      const p = getParts(r.date);
+      return {
+        hari: r.hari || p.hari,
+        tanggal: r.tanggal || p.tanggal,
+        bulan: r.bulan || p.bulan,
+        tahun: r.tahun || p.tahun,
+        date: p.iso,
+        time: cleanId(r.time),
+        semester: String(r.semester || '').trim(),
+        year: String(r.year || '').trim(),
+        studentId: cleanId(r.studentId),
+        name: String(r.name || '').trim(),
+        className: String(r.className || '').trim(),
+        status: String(r.status || 'Hadir').trim()
+      };
+    }).filter(r => r.date && r.studentId);
 
     if (now - clearedAt < 4000 && normalizedRemote.length === 0) {
       return [];
@@ -492,20 +629,29 @@
     });
 
     (localList || []).forEach(r => {
-      const d = normalizeDate(r.date);
+      const p = getParts(r.date);
       const sid = cleanId(r.studentId);
-      if (!d || !sid) return;
-      const key = `${d}__${sid}`;
+      if (!p.iso || !sid) return;
+      const key = `${p.iso}__${sid}`;
       if (!map.has(key) && now - clearedAt > 4000) {
-        map.set(key, { ...r, date: d, studentId: sid, time: cleanId(r.time) });
+        map.set(key, { ...r, date: p.iso, studentId: sid, time: cleanId(r.time) });
       }
     });
 
-    return Array.from(map.values()).sort((a, b) => {
-      const ka = `${a.date} ${a.time}`;
-      const kb = `${b.date} ${b.time}`;
-      return kb.localeCompare(ka);
+    return Array.from(map.values()).sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`));
+  }
+
+  function mergeHolidays(remoteList, localList) {
+    const map = new Map();
+    (remoteList || []).forEach(h => {
+      const d = normalizeDate(h.date);
+      if (d) map.set(d, { date: d, note: String(h.note || 'Hari Libur').trim() });
     });
+    (localList || []).forEach(h => {
+      const d = normalizeDate(h.date);
+      if (d && !map.has(d)) map.set(d, { date: d, note: String(h.note || 'Hari Libur').trim() });
+    });
+    return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
   }
 
   async function saveGasUrlAndSync() {
@@ -529,12 +675,14 @@
       if (data.ok) {
         const prevS = JSON.stringify(students);
         const prevR = JSON.stringify(records);
+        const prevH = JSON.stringify(holidays);
 
         students = mergeStudents(data.students || [], students);
         records = mergeRecords(data.records || [], records);
+        holidays = mergeHolidays(data.holidays || [], holidays);
         saveLocal();
 
-        if (forceRender || JSON.stringify(students) !== prevS || JSON.stringify(records) !== prevR) {
+        if (forceRender || JSON.stringify(students) !== prevS || JSON.stringify(records) !== prevR || JSON.stringify(holidays) !== prevH) {
           renderAllUI();
         }
         setSyncBadge('Sinkron dengan Google Sheets ✓', true);
@@ -620,13 +768,57 @@
   }
 
   function updateStats() {
-    const today = todayStr();
-    const todayRecs = records.filter(r => normalizeDate(r.date) === today);
+    const targetRecs = records.filter(r => normalizeDate(r.date) === selectedLogDate);
     document.getElementById('statTotal').textContent = students.length;
-    document.getElementById('statHadir').textContent = todayRecs.filter(r => r.status === 'Hadir').length;
-    document.getElementById('statIzinSakit').textContent = todayRecs.filter(r => r.status === 'Izin' || r.status === 'Sakit').length;
-    const uniqueRecorded = new Set(todayRecs.map(r => cleanId(r.studentId))).size;
+    document.getElementById('statHadir').textContent = targetRecs.filter(r => r.status === 'Hadir').length;
+    document.getElementById('statIzinSakit').textContent = targetRecs.filter(r => r.status === 'Izin' || r.status === 'Sakit').length;
+    const uniqueRecorded = new Set(targetRecs.map(r => cleanId(r.studentId))).size;
     document.getElementById('statBelum').textContent = Math.max(0, students.length - uniqueRecorded);
+  }
+
+  function populateDaySelect() {
+    const sel = document.getElementById('logDaySelect');
+    sel.innerHTML = '';
+    for (let i = 1; i <= 31; i++) {
+      const val = String(i).padStart(2, '0');
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = val;
+      sel.appendChild(opt);
+    }
+  }
+
+  function setLogDateUI(isoDate) {
+    const clean = normalizeDate(isoDate) || todayStr();
+    selectedLogDate = clean;
+    const parts = clean.split('-');
+    if (parts.length === 3) {
+      document.getElementById('logYearSelect').value = parts[0];
+      document.getElementById('logMonthSelect').value = parts[1];
+      document.getElementById('logDaySelect').value = parts[2];
+    }
+    document.getElementById('logDatePicker').value = clean;
+    renderTodayLog();
+    updateStats();
+  }
+
+  function syncDateFromSelectors() {
+    const y = document.getElementById('logYearSelect').value;
+    const m = document.getElementById('logMonthSelect').value;
+    const d = document.getElementById('logDaySelect').value;
+    const maxDay = new Date(Number(y), Number(m), 0).getDate();
+    const safeDay = Math.min(Number(d), maxDay);
+    const iso = `${y}-${m}-${String(safeDay).padStart(2, '0')}`;
+    setLogDateUI(iso);
+  }
+
+  function syncSelectorsFromDate() {
+    const val = document.getElementById('logDatePicker').value;
+    if (val) setLogDateUI(val);
+  }
+
+  function resetLogToToday() {
+    setLogDateUI(todayStr());
   }
 
   async function addStudent() {
@@ -673,6 +865,8 @@
       const card = document.createElement('div');
       card.className = 'qr-card';
       card.innerHTML = `
+        <img src="logo-sd.jpeg" onerror="this.src='logo sd.jpeg'" alt="Logo" class="qr-logo" />
+        <div class="qr-school">SDN PULOKALAPA III</div>
         <span class="qr-chip">${s.className}</span>
         <div class="qr-name">${s.name}</div>
         <div class="qr-meta">NIS: ${s.id}</div>
@@ -682,17 +876,28 @@
       wrap.appendChild(card);
       new QRCode(document.getElementById(`qr-box-${i}`), {
         text: JSON.stringify({ id: s.id, name: s.name, cls: s.className }),
-        width: 120, height: 120, correctLevel: QRCode.CorrectLevel.M
+        width: 118, height: 118, correctLevel: QRCode.CorrectLevel.M
       });
     });
   }
 
-  async function upsertAttendance(student, status) {
+  async function upsertAttendance(student, status, allowOnHoliday = false) {
     const today = todayStr();
+    const holidayInfo = getHolidayInfo(today);
+    if (holidayInfo && !allowOnHoliday) {
+      showToast(`Tidak bisa absen: ${holidayInfo}.`, 'warn');
+      return;
+    }
+
+    const p = getParts(today);
     const sid = cleanId(student.id);
     const existing = records.find(r => normalizeDate(r.date) === today && cleanId(r.studentId) === sid);
     const rec = {
-      date: today,
+      hari: p.hari,
+      tanggal: p.tanggal,
+      bulan: p.bulan,
+      tahun: p.tahun,
+      date: p.iso,
       time: nowTimeStr(),
       semester: settings.semester,
       year: settings.year,
@@ -712,6 +917,7 @@
       records.unshift(rec);
     }
 
+    setLogDateUI(today);
     saveLocal();
     renderAllUI();
     playBeep();
@@ -724,10 +930,14 @@
     const status = document.getElementById('manualStatus').value;
     const student = students.find(s => cleanId(s.id) === cleanId(id));
     if (!student) return alert('Pilih siswa terlebih dahulu.');
-    upsertAttendance(student, status);
+    upsertAttendance(student, status, false);
   }
 
   function onScanSuccess(raw) {
+    if (getHolidayInfo(todayStr())) {
+      showToast(`Hari ini libur (${getHolidayInfo(todayStr())}). Scan QR dinonaktifkan.`, 'warn');
+      return;
+    }
     const now = Date.now();
     if (raw === lastCode && now - lastTime < 2500) return;
     lastCode = raw; lastTime = now;
@@ -741,10 +951,14 @@
       showToast(`QR tidak terdaftar (${raw}).`, 'err');
       return;
     }
-    upsertAttendance(student, 'Hadir');
+    upsertAttendance(student, 'Hadir', false);
   }
 
   async function startCamera(facingMode = 'environment') {
+    if (getHolidayInfo(todayStr())) {
+      showToast(`Hari ini libur (${getHolidayInfo(todayStr())}). Kamera absensi dinonaktifkan.`, 'warn');
+      return;
+    }
     if (html5QrCode) {
       await stopCamera();
     }
@@ -772,8 +986,15 @@
   }
 
   function renderTodayLog() {
-    const today = todayStr();
-    const list = records.filter(r => normalizeDate(r.date) === today);
+    const p = getParts(selectedLogDate);
+    const isToday = selectedLogDate === todayStr();
+    const holidayInfo = getHolidayInfo(selectedLogDate);
+
+    document.getElementById('logSelectedInfo').textContent =
+      `${isToday ? 'Hari Ini • ' : 'Riwayat • '}${p.hari}, ${p.tanggal} ${p.bulan} ${p.tahun}` +
+      (holidayInfo ? ` — ${holidayInfo}` : '');
+
+    const list = records.filter(r => normalizeDate(r.date) === selectedLogDate);
     document.getElementById('todayLogBody').innerHTML = list.length
       ? list.map(r => `
           <tr>
@@ -782,7 +1003,48 @@
             <td><span class="badge badge-${r.status}">${r.status}</span></td>
           </tr>
         `).join('')
-      : '<tr><td colspan="4" style="color:var(--muted);">Belum ada absensi hari ini.</td></tr>';
+      : `<tr><td colspan="4" style="color:var(--muted);">${holidayInfo ? holidayInfo : 'Belum ada data absensi pada tanggal ini.'}</td></tr>`;
+  }
+
+  async function addHoliday() {
+    const d = normalizeDate(document.getElementById('holidayDateInput').value);
+    const note = document.getElementById('holidayNoteInput').value.trim() || 'Hari Libur';
+    if (!d) return alert('Pilih tanggal libur terlebih dahulu.');
+    const idx = holidays.findIndex(h => normalizeDate(h.date) === d);
+    if (idx >= 0) holidays[idx].note = note;
+    else holidays.push({ date: d, note });
+    holidays.sort((a, b) => a.date.localeCompare(b.date));
+    document.getElementById('holidayNoteInput').value = '';
+    saveLocal();
+    renderHolidays();
+    updateHolidayBanner();
+    await pushToSheet({ action: 'addHoliday', holiday: { date: d, note } });
+  }
+
+  async function deleteHoliday(d) {
+    if (!confirm('Hapus tanggal libur ini?')) return;
+    holidays = holidays.filter(h => normalizeDate(h.date) !== normalizeDate(d));
+    saveLocal();
+    renderHolidays();
+    updateHolidayBanner();
+    await pushToSheet({ action: 'deleteHoliday', date: d });
+  }
+
+  function renderHolidays() {
+    const tbody = document.getElementById('holidayListBody');
+    tbody.innerHTML = holidays.length
+      ? holidays.map(h => {
+          const p = getParts(h.date);
+          return `
+            <tr>
+              <td>${p.hari}</td>
+              <td>${p.tanggal} ${p.bulan} ${p.tahun} (${p.iso})</td>
+              <td>${h.note}</td>
+              <td><button class="btn-outline" style="padding:4px 9px; font-size:0.75rem;" onclick="deleteHoliday('${p.iso}')">Hapus</button></td>
+            </tr>
+          `;
+        }).join('')
+      : '<tr><td colspan="4" style="color:var(--muted);">Belum ada hari libur tambahan (Sabtu & Minggu otomatis libur).</td></tr>';
   }
 
   function renderRecap() {
@@ -793,27 +1055,43 @@
       (!d || normalizeDate(r.date) === d) && (c === 'ALL' || r.className === c) && (sem === 'ALL' || r.semester === sem)
     );
     document.getElementById('recapBody').innerHTML = list.length
-      ? list.map(r => `
-          <tr>
-            <td>${normalizeDate(r.date)}</td><td>${r.time}</td><td>${r.semester || '-'}</td><td>${r.year || '-'}</td>
-            <td>${cleanId(r.studentId)}</td><td><strong>${r.name}</strong></td><td>${r.className}</td>
-            <td><span class="badge badge-${r.status}">${r.status}</span></td>
-          </tr>
-        `).join('')
-      : '<tr><td colspan="8" style="color:var(--muted);">Tidak ada data sesuai filter.</td></tr>';
+      ? list.map(r => {
+          const p = getParts(r.date);
+          return `
+            <tr>
+              <td>${r.hari || p.hari}</td>
+              <td>${r.tanggal || p.tanggal}</td>
+              <td>${r.bulan || p.bulan}</td>
+              <td>${r.tahun || p.tahun}</td>
+              <td>${r.time}</td>
+              <td>${r.semester || '-'}</td>
+              <td>${r.year || '-'}</td>
+              <td>${cleanId(r.studentId)}</td>
+              <td><strong>${r.name}</strong></td>
+              <td>${r.className}</td>
+              <td><span class="badge badge-${r.status}">${r.status}</span></td>
+            </tr>
+          `;
+        }).join('')
+      : '<tr><td colspan="11" style="color:var(--muted);">Tidak ada data sesuai filter.</td></tr>';
   }
 
   function exportCSV() {
     if (!records.length) return alert('Belum ada data absensi.');
-    const head = ['Tanggal', 'Jam', 'Semester', 'Tahun Ajaran', 'NIS', 'Nama Siswa', 'Kelas', 'Status'];
+    const head = ['Hari', 'Tanggal', 'Bulan', 'Tahun', 'Tanggal Penuh', 'Jam', 'Semester', 'Tahun Ajaran', 'NIS', 'Nama Siswa', 'Kelas', 'Status'];
     const rows = [head.join(',')];
     records.forEach(r => {
-      rows.push([normalizeDate(r.date), r.time, `"${r.semester || ''}"`, `"${r.year || ''}"`, cleanId(r.studentId), `"${r.name}"`, `"${r.className}"`, r.status].join(','));
+      const p = getParts(r.date);
+      rows.push([
+        `"${r.hari || p.hari}"`, `"${r.tanggal || p.tanggal}"`, `"${r.bulan || p.bulan}"`, `"${r.tahun || p.tahun}"`,
+        p.iso, r.time, `"${r.semester || ''}"`, `"${r.year || ''}"`,
+        cleanId(r.studentId), `"${r.name}"`, `"${r.className}"`, r.status
+      ].join(','));
     });
     const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `rekap-absensi-${todayStr()}.csv`;
+    a.download = `rekap-absensi-pulokalapa3-${todayStr()}.csv`;
     a.click();
   }
 
@@ -831,12 +1109,18 @@
     renderTodayLog();
     renderStudentsAndQR();
     renderRecap();
+    renderHolidays();
     refreshManualSelect();
+    updateHolidayBanner();
   }
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && gasUrl) {
-      pullFromSheet(true);
+    if (document.visibilityState === 'visible') {
+      if (selectedLogDate !== todayStr() && document.activeElement !== document.getElementById('logDatePicker')) {
+        selectedLogDate = todayStr();
+      }
+      setLogDateUI(selectedLogDate);
+      if (gasUrl) pullFromSheet(true);
     }
   });
 
@@ -844,13 +1128,15 @@
     localStorage.setItem(K_GAS_URL, gasUrl);
   }
 
-  document.getElementById('todayBadge').textContent = todayStr();
+  populateDaySelect();
   document.getElementById('recapDate').value = todayStr();
+  document.getElementById('holidayDateInput').value = todayStr();
   document.getElementById('schoolSemester').value = settings.semester || 'Semester 1 (Ganjil)';
   document.getElementById('schoolYear').value = settings.year || '2026/2027';
   document.getElementById('printPeriodInfo').textContent = `${settings.semester} • TA ${settings.year}`;
   document.getElementById('gasUrlInput').value = gasUrl;
 
+  setLogDateUI(todayStr());
   renderAllUI();
   if (gasUrl) {
     pullFromSheet(true);
