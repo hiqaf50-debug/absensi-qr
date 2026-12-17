@@ -379,8 +379,7 @@
 </div>
 
 <script>
-  // ISIKAN LINK /exec ANDA DI SINI AGAR PERMANEN DI HP & LAPTOP:
-  const DEFAULT_GAS_URL = 'TEMPEL_URL_EXEC_ANDA_DI_SINI';
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
   const K_STUDENTS = 'qr_absen_v7_students';
   const K_RECORDS  = 'qr_absen_v7_records';
@@ -391,9 +390,7 @@
   let students = JSON.parse(localStorage.getItem(K_STUDENTS) || '[]');
   let records  = JSON.parse(localStorage.getItem(K_RECORDS)  || '[]');
   let settings = JSON.parse(localStorage.getItem(K_SETTINGS) || '{"semester":"Semester 1 (Ganjil)","year":"2026/2027"}');
-  let gasUrl   = (DEFAULT_GAS_URL && !DEFAULT_GAS_URL.includes('TEMPEL_URL_EXEC'))
-    ? DEFAULT_GAS_URL
-    : (localStorage.getItem(K_GAS_URL) || '');
+  let gasUrl   = DEFAULT_GAS_URL || (localStorage.getItem(K_GAS_URL) || '');
   let clearedAt = Number(localStorage.getItem(K_CLEARED_AT) || '0');
 
   let html5QrCode = null;
@@ -513,7 +510,7 @@
 
   async function saveGasUrlAndSync() {
     const typed = document.getElementById('gasUrlInput').value.trim();
-    gasUrl = typed || ((DEFAULT_GAS_URL && !DEFAULT_GAS_URL.includes('TEMPEL_URL_EXEC')) ? DEFAULT_GAS_URL : '');
+    gasUrl = typed || DEFAULT_GAS_URL || '';
     localStorage.setItem(K_GAS_URL, gasUrl);
     if (!gasUrl) {
       setSyncBadge('Belum Terhubung Sheet', false);
