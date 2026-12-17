@@ -384,7 +384,7 @@
           <option value="B. Inggris">B. Inggris</option>
         </select>
       </div>
-      <button class="btn-success btn-block" onclick="registerTeacher()">Daftar & Masuk</button>
+      <button class="btn-success btn-block" onclick="registerTeacher()">Daftar &amp; Masuk</button>
       <div id="regMsg" class="toast-status"></div>
     </div>
   </div>
@@ -437,9 +437,9 @@
     <div id="holidayBanner" class="holiday-notice no-print"></div>
 
     <div class="tabs no-print">
-      <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan & Log Kehadiran</button>
-      <button class="tab-btn" onclick="switchTab('students', this)">2. Data Siswa & QR</button>
-      <button class="tab-btn" onclick="switchTab('recap', this)">3. Rekap & Hari Libur</button>
+      <button class="tab-btn active" onclick="switchTab('scan', this)">1. Scan &amp; Log Kehadiran</button>
+      <button class="tab-btn" onclick="switchTab('students', this)">2. Data Siswa &amp; QR</button>
+      <button class="tab-btn" onclick="switchTab('recap', this)">3. Rekap &amp; Hari Libur</button>
       <button class="tab-btn" onclick="switchTab('account', this)">4. Daftar Akun Guru</button>
     </div>
 
@@ -595,7 +595,7 @@
             <option value="Kelas 5">Kelas 5</option>
             <option value="Kelas 6">Kelas 6</option>
           </select>
-          <button class="btn-success" onclick="addStudent()">+ Simpan & Buat QR</button>
+          <button class="btn-success" onclick="addStudent()">+ Simpan &amp; Buat QR</button>
         </div>
         <div class="form-row" style="margin-top:14px; justify-content:space-between;">
           <div class="form-row">
@@ -627,7 +627,7 @@
     <section id="panel-recap" class="panel">
       <div class="card no-print">
         <div class="card-header">
-          <h2>Rentang Hari Libur (Sabtu & Minggu Otomatis Libur)</h2>
+          <h2>Rentang Hari Libur (Sabtu &amp; Minggu Otomatis Libur)</h2>
         </div>
         <p style="font-size:0.83rem; color:var(--muted); margin-bottom:12px;">
           Sabtu dan Minggu otomatis libur. Untuk libur semester panjang atau libur dadakan, tentukan <strong>Mulai Tanggal</strong> dan <strong>Sampai Tanggal</strong> (bisa sama jika hanya 1 hari).
@@ -686,7 +686,7 @@
               <option value="Semester 1 (Ganjil)">Semester 1 (Ganjil)</option>
               <option value="Semester 2 (Genap)">Semester 2 (Genap)</option>
             </select>
-            <button class="btn-success" onclick="exportCSV()">Export CSV</button>
+            <button class="btn-success" onclick="exportCSV()">Export Excel</button>
             <button class="btn-danger" onclick="clearAttendance()">Hapus Rekap</button>
           </div>
         </div>
@@ -727,14 +727,14 @@
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_pulokalapa_v7_students';
-  const K_RECORDS  = 'qr_pulokalapa_v7_records';
-  const K_HOLIDAYS = 'qr_pulokalapa_v7_holidays';
-  const K_TEACHERS = 'qr_pulokalapa_v7_teachers';
-  const K_SESSION  = 'qr_pulokalapa_v7_session';
-  const K_SETTINGS = 'qr_pulokalapa_v7_settings';
-  const K_CLEARED_AT = 'qr_pulokalapa_v7_cleared_at';
-  const K_AUTH_THEME = 'qr_pulokalapa_v7_auth_theme';
+  const K_STUDENTS = 'qr_pulokalapa_v8_students';
+  const K_RECORDS  = 'qr_pulokalapa_v8_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v8_holidays';
+  const K_TEACHERS = 'qr_pulokalapa_v8_teachers';
+  const K_SESSION  = 'qr_pulokalapa_v8_session';
+  const K_SETTINGS = 'qr_pulokalapa_v8_settings';
+  const K_CLEARED_AT = 'qr_pulokalapa_v8_cleared_at';
+  const K_AUTH_THEME = 'qr_pulokalapa_v8_auth_theme';
 
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN_ID = [
@@ -1686,7 +1686,7 @@
             </tr>
           `;
         }).join('')
-      : '<tr><td colspan="4" style="color:var(--muted);">Belum ada libur tambahan (Sabtu & Minggu otomatis libur).</td></tr>';
+      : '<tr><td colspan="4" style="color:var(--muted);">Belum ada libur tambahan (Sabtu &amp; Minggu otomatis libur).</td></tr>';
   }
 
   function renderRecap() {
@@ -1725,21 +1725,62 @@
 
   function exportCSV() {
     if (!records.length) return alert('Belum ada data absensi.');
-    const head = ['Hari', 'Tanggal', 'Bulan', 'Tahun', 'Tanggal Penuh', 'Jam', 'Jenis Absen', 'Mapel', 'Guru', 'Semester', 'Tahun Ajaran', 'NIS', 'Nama Siswa', 'Kelas', 'Status'];
-    const rows = [head.join(',')];
-    records.forEach(r => {
+
+    const headers = [
+      'Hari', 'Tanggal', 'Bulan', 'Tahun', 'Tanggal Penuh', 'Jam',
+      'Jenis Absen', 'Mapel', 'Guru', 'Semester', 'Tahun Ajaran',
+      'NIS', 'Nama Siswa', 'Kelas', 'Status'
+    ];
+
+    const escapeXml = (val) =>
+      String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const rowsXml = records.map((r) => {
       const p = getParts(r.date);
-      rows.push([
-        `"${r.hari || p.hari}"`, `"${r.tanggal || p.tanggal}"`, `"${r.bulan || p.bulan}"`, `"${r.tahun || p.tahun}"`,
-        p.iso, r.time, `"${r.attType || 'Harian Kelas'}"`, `"${r.subject || 'Kelas'}"`, `"${r.teacher || ''}"`,
-        `"${r.semester || ''}"`, `"${r.year || ''}"`, cleanId(r.studentId), `"${r.name}"`, `"${r.className}"`, r.status
-      ].join(','));
-    });
-    const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const vals = [
+        r.hari || p.hari,
+        r.tanggal || p.tanggal,
+        r.bulan || p.bulan,
+        r.tahun || p.tahun,
+        p.iso,
+        r.time,
+        r.attType || 'Harian Kelas',
+        r.subject || 'Kelas',
+        r.teacher || '-',
+        r.semester || '-',
+        r.year || '-',
+        cleanId(r.studentId),
+        r.name,
+        r.className,
+        r.status
+      ];
+      return '<Row>' + vals.map((v) => `<Cell><Data ss:Type="String">${escapeXml(v)}</Data></Cell>`).join('') + '</Row>';
+    }).join('');
+
+    const headerRowXml = '<Row>' + headers.map((h) => `<Cell><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`).join('') + '</Row>';
+
+    const xlsXml = `<?xml version="1.0" encoding="UTF-8"?>
+<?mso-application progid="Excel.Sheet"?>
+<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+ xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  <Worksheet ss:Name="Rekap Absensi">
+    <Table>
+      ${headerRowXml}
+      ${rowsXml}
+    </Table>
+  </Worksheet>
+</Workbook>`;
+
+    const blob = new Blob(['\uFEFF' + xlsXml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `rekap-absensi-pulokalapa3-${todayStr()}.csv`;
+    a.download = `rekap-absensi-pulokalapa3-${todayStr()}.xls`;
     a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
   async function clearAttendance() {
