@@ -468,9 +468,12 @@
         <div class="card">
           <div class="card-header">
             <h2>Kamera Pemindai QR</h2>
-            <label style="font-size:0.82rem; font-weight:600; color:var(--muted);">
-              <input type="checkbox" id="soundToggle" checked /> Suara Sapaan
-            </label>
+            <div class="form-row" style="gap:8px;">
+              <label style="font-size:0.82rem; font-weight:600; color:var(--muted);">
+                <input type="checkbox" id="soundToggle" checked /> Suara Sapaan
+              </label>
+              <button type="button" class="btn-outline btn-sm" onclick="testGreetingVoice()">Tes Suara</button>
+            </div>
           </div>
 
           <div class="form-row no-print" style="margin-bottom:12px;">
@@ -724,14 +727,14 @@
 <script>
   const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzC-Cw4hId5yI94aiuBTXTIC22pxbPb8x1ZaDEXW1yGFIvkiEAOfxE3v3GXOPsKPHvOIQ/exec';
 
-  const K_STUDENTS = 'qr_pulokalapa_v6_students';
-  const K_RECORDS  = 'qr_pulokalapa_v6_records';
-  const K_HOLIDAYS = 'qr_pulokalapa_v6_holidays';
-  const K_TEACHERS = 'qr_pulokalapa_v6_teachers';
-  const K_SESSION  = 'qr_pulokalapa_v6_session';
-  const K_SETTINGS = 'qr_pulokalapa_v6_settings';
-  const K_CLEARED_AT = 'qr_pulokalapa_v6_cleared_at';
-  const K_AUTH_THEME = 'qr_pulokalapa_v6_auth_theme';
+  const K_STUDENTS = 'qr_pulokalapa_v7_students';
+  const K_RECORDS  = 'qr_pulokalapa_v7_records';
+  const K_HOLIDAYS = 'qr_pulokalapa_v7_holidays';
+  const K_TEACHERS = 'qr_pulokalapa_v7_teachers';
+  const K_SESSION  = 'qr_pulokalapa_v7_session';
+  const K_SETTINGS = 'qr_pulokalapa_v7_settings';
+  const K_CLEARED_AT = 'qr_pulokalapa_v7_cleared_at';
+  const K_AUTH_THEME = 'qr_pulokalapa_v7_auth_theme';
 
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const BULAN_ID = [
@@ -1071,7 +1074,7 @@
             nickname: String(s.nickname || '').trim(),
             className: String(s.className || '').trim()
           });
-        } else if (!existing.nickname && s.nickname) {
+        } else if (String(s.nickname || '').trim()) {
           existing.nickname = String(s.nickname).trim();
         }
       }
@@ -1236,28 +1239,33 @@
   }
 
   function getNickname(student) {
-    if (student && typeof student === 'object' && String(student.nickname || '').trim()) {
-      return String(student.nickname).trim();
+    if (student && typeof student === 'object') {
+      const nick = String(student.nickname || '').trim();
+      if (nick) return nick;
+      const full = String(student.name || '').trim();
+      return full ? full.split(/\s+/)[0] : 'Adik';
     }
-    const clean = String((student && student.name) || student || '').trim();
-    if (!clean) return 'Adik';
-    return clean.split(/\s+/)[0] || clean;
+    const clean = String(student || '').trim();
+    return clean ? clean.split(/\s+/)[0] : 'Adik';
   }
 
   function pickIndonesianFemaleVoice(voices) {
-    const idVoices = (voices || []).filter(v =>
+    const all = voices || [];
+    const idVoices = all.filter(v =>
       String(v.lang || '').toLowerCase().replace('_', '-').startsWith('id')
     );
-    if (!idVoices.length) return null;
+    const pool = idVoices.length ? idVoices : all;
+    if (!pool.length) return null;
 
-    const femaleKeywords = ['gadis', 'damayanti', 'female', 'wanita', 'ayu', 'rina', 'wati', 'sari'];
-    const scored = idVoices.map(v => {
+    const femaleKeywords = ['gadis', 'damayanti', 'female', 'wanita', 'ayu', 'rina', 'wati', 'sari', 'anisa', 'nisa'];
+    const scored = pool.map(v => {
       const nameLower = String(v.name || '').toLowerCase();
       let score = 0;
-      if (femaleKeywords.some(k => nameLower.includes(k))) score += 20;
-      if (nameLower.includes('google')) score += 10;
-      if (nameLower.includes('natural') || nameLower.includes('neural')) score += 15;
-      if (nameLower.includes('male') || nameLower.includes('pria') || nameLower.includes('ardi')) score -= 20;
+      if (femaleKeywords.some(k => nameLower.includes(k))) score += 30;
+      if (nameLower.includes('natural') || nameLower.includes('neural')) score += 20;
+      if (nameLower.includes('online')) score += 10;
+      if (nameLower.includes('google')) score += 8;
+      if (nameLower.includes('male') || nameLower.includes('pria') || nameLower.includes('ardi') || nameLower.includes('budi')) score -= 30;
       return { voice: v, score };
     });
 
@@ -1265,22 +1273,22 @@
     return scored[0].voice;
   }
 
-  function speakGreeting(student) {
-    if (!document.getElementById('soundToggle').checked) return;
+  function speakGreetingWithNickname(nicknameText, force = false) {
+    if (!force && !document.getElementById('soundToggle').checked) return;
     if (!('speechSynthesis' in window)) return;
 
-    const nickname = getNickname(student);
-    const text = `Halo, ${nickname}, Semangat belajarnya ya...`;
+    const cleanNick = String(nicknameText || '').trim() || 'Adik';
+    const text = `Halo ${cleanNick}! Semangat belajarnya ya.`;
 
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'id-ID';
-      utter.rate = 0.94;
-      utter.pitch = 1.12;
+      utter.rate = 0.98;
+      utter.pitch = 1.05;
       utter.volume = 1;
 
-      const applyVoiceAndSpeak = () => {
+      const speakNow = () => {
         const voices = window.speechSynthesis.getVoices();
         const chosen = pickIndonesianFemaleVoice(voices);
         if (chosen) utter.voice = chosen;
@@ -1288,15 +1296,22 @@
       };
 
       if (window.speechSynthesis.getVoices().length > 0) {
-        applyVoiceAndSpeak();
+        speakNow();
       } else {
         window.speechSynthesis.onvoiceschanged = () => {
-          applyVoiceAndSpeak();
+          speakNow();
           window.speechSynthesis.onvoiceschanged = null;
         };
-        applyVoiceAndSpeak();
+        speakNow();
       }
     } catch {}
+  }
+
+  function testGreetingVoice() {
+    const selectedId = document.getElementById('manualStudent').value;
+    const found = students.find(s => cleanId(s.id) === cleanId(selectedId));
+    const sampleNick = found ? getNickname(found) : 'Adit';
+    speakGreetingWithNickname(sampleNick, true);
   }
 
   function showToast(msg, type = 'ok') {
@@ -1382,7 +1397,8 @@
   async function addStudent() {
     const id = document.getElementById('studentId').value.trim();
     const name = document.getElementById('studentName').value.trim();
-    const nickname = document.getElementById('studentNickname').value.trim() || (name.split(/\s+/)[0] || '');
+    const nicknameInput = document.getElementById('studentNickname').value.trim();
+    const nickname = nicknameInput || (name.split(/\s+/)[0] || '');
     const className = document.getElementById('studentClass').value;
     if (!id || !name) return alert('Isi NIS dan Nama Siswa terlebih dahulu.');
     if (students.some(s => cleanId(s.id).toLowerCase() === id.toLowerCase())) return alert('NIS sudah terdaftar.');
@@ -1444,7 +1460,7 @@
     });
   }
 
-  async function upsertAttendance(student, status) {
+  async function upsertAttendance(student, status, qrNickname = '') {
     const today = todayStr();
     const holidayInfo = getHolidayInfo(today);
     if (holidayInfo) {
@@ -1490,11 +1506,13 @@
       records.unshift(rec);
     }
 
+    const resolvedNickname = String(student.nickname || '').trim() || String(qrNickname || '').trim() || getNickname(student);
+
     setLogDateUI(today);
     saveLocal();
     renderAllUI();
     if (status === 'Hadir') {
-      speakGreeting(student);
+      speakGreetingWithNickname(resolvedNickname);
     }
     showToast(`${status} [${meta.attType}]: ${student.name} (${student.className}) tercatat.`, 'ok');
     await pushToSheet({ action: 'upsertAttendance', record: rec });
@@ -1520,13 +1538,14 @@
     let parsed = null;
     try { parsed = JSON.parse(raw); } catch {}
     const targetId = parsed && parsed.id ? cleanId(parsed.id) : cleanId(raw);
+    const qrNick = parsed && parsed.nickname ? String(parsed.nickname).trim() : '';
     const student = students.find(s => cleanId(s.id) === targetId);
 
     if (!student) {
       showToast(`QR tidak terdaftar (${raw}).`, 'err');
       return;
     }
-    upsertAttendance(student, 'Hadir');
+    upsertAttendance(student, 'Hadir', qrNick);
   }
 
   async function startCamera(facingMode = 'environment') {
